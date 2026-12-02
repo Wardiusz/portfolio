@@ -1,60 +1,63 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
-export default function MatrixBackground({ onFirstColumnDone }) {
+export default function MatrixBackground() {
   const canvasRef = useRef(null);
-  const executedRef = useRef(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
+    if (reduced) 
+      return;
+    
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas?.getContext('2d');
 
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    if (!ctx) 
+      return;
 
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVXYZ'.repeat(6).split('');
     const fontSize = 10;
-    const columns = Math.floor(canvas.width / fontSize);
-    const drops = Array(columns).fill(1);
+    let drops = [];
 
-    const handleResize = () => {
+    function handleResize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-    };
+
+      const columns = Math.floor(canvas.width / fontSize);
+      drops = Array.from({ length: columns }, (_, i) => drops[i] ?? 1);
+    }
+
+    handleResize();
+  
     window.addEventListener('resize', handleResize);
 
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
       ctx.fillStyle = 'rgba(0, 0, 0, .1)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       ctx.fillStyle = '#8670f5';
       ctx.font = `${fontSize}px monospace`;
 
       for (let i = 0; i < drops.length; i++) {
         const text = letters[Math.floor(Math.random() * letters.length)];
+
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
         drops[i]++;
 
         if (drops[i] * fontSize > canvas.height && Math.random() > 0.95) {
           drops[i] = 0;
-          if (!executedRef.current) {
-            executedRef.current = true;
-            onFirstColumnDone?.();
-          }
         }
       }
     }, 24);
 
     return () => {
-      clearInterval(interval);
+      window.clearInterval(interval);
       window.removeEventListener('resize', handleResize);
     };
-  }, [onFirstColumnDone]);
+  }, [reduced]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      className="matrix"
-      style={{ position: 'fixed', zIndex: -200, filter: 'blur(1px)' }}
-    />
-  );
+  if (reduced) 
+    return null;
+
+  return <canvas ref={canvasRef} className="matrix" aria-hidden="true" />;
 }

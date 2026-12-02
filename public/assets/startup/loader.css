@@ -1,0 +1,29 @@
+body { margin: 0; }
+      #page-loader {
+        position: fixed; inset: 0; z-index: 2147483647;
+        display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+        background: #0b0912; color: #e5e0ec; text-align: center;
+        font: 400 12px/1.6 'OCROneWebRegular', 'JetBrains Mono', monospace;
+      }
+      .loader-content { display: grid; justify-items: center; gap: 20px; width: min(100%, 300px); }
+      .pixel-lane { position: relative; width: 100%; height: 56px; overflow: hidden; }
+      .pixel-dots { position: absolute; inset: 0 12px 0 28px; display: flex; align-items: center; justify-content: space-between; animation: pixel-eat 1.6s linear infinite; }
+      .pixel-dots i { display: block; width: 6px; height: 6px; background: #8670f5; }
+      .pixel-pac { position: absolute; left: 0; top: 4px; width: 48px; height: 48px; color: #c4a1ff; animation: pixel-run 1.6s linear infinite; }
+      .pixel-pac svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+      .pixel-pac .mouth-open { animation: pixel-chomp .32s steps(1,end) infinite; }
+      .pixel-pac .mouth-closed { animation: pixel-chomp .32s steps(1,end) infinite reverse; }
+      @keyframes pixel-run { 0% { left: 0; } 90%, 100% { left: calc(100% - 48px); } }
+      @keyframes pixel-eat { 0% { clip-path: inset(0 0 0 0); } 90%, 100% { clip-path: inset(0 0 0 100%); } }
+      @keyframes pixel-chomp { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      .loader-label { margin: 0; color: #c4a1ff; letter-spacing: .14em; }
+      #loader-retry { color: #c4a1ff; text-decoration: underline; cursor: default; }
+      #loader-retry:focus-visible { outline: 2px solid #c4a1ff; outline-offset: 5px; }
+      #page-loader [hidden] { display: none !important; }
+      #pixel-reveal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+      #page-loader.is-revealing { background: transparent; }
+      #page-loader.is-revealing .loader-content { visibility: hidden; }
+      @media (prefers-reduced-motion: reduce) {
+        .pixel-pac, .pixel-dots, .pixel-pac .mouth-open, .pixel-pac .mouth-closed { animation: none; }
+        .pixel-pac .mouth-closed { opacity: 0; }
+      }
