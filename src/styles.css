@@ -3367,3 +3367,184 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
    display: grid;
    min-width: 0
 }
+
+
+/* Terminal Snake game */
+.snake-game {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+   min-width: 0;
+   font: clamp(11px, 1vw, 14px)/1.45 var(--mono);
+   color: #e5e0ec;
+   outline: none
+}
+
+.snake-game:focus-visible {
+   outline: 1px solid #c4a1ff;
+   outline-offset: 2px;
+}
+
+.snake-command {
+   color: var(--green);
+   overflow-wrap: anywhere
+}
+
+.snake-command span {
+   color: #e5e0ec
+}
+
+.snake-meta {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   gap: 8px;
+   flex-wrap: wrap;
+   color: #c4a1ff;
+   font-variant-numeric: tabular-nums
+}
+
+.snake-board {
+   align-self: center;
+   display: grid;
+   grid-template-rows: repeat(10, minmax(0, 1fr));
+   width: 100%;
+   flex: 1 0 110px;
+   box-sizing: border-box;
+   padding: 8px;
+   border: 1px solid var(--line);
+   background: #0b0912;
+   min-height: 110px;
+   font: 700 clamp(10px, 1.5vw, 19px)/1 monospace;
+   user-select: none;
+}
+
+.snake-row {
+   display: grid;
+   grid-template-columns: repeat(20, minmax(0, 1fr));
+   align-items: center;
+   text-align: center
+}
+
+.snake-head {
+   color: #f1ddff
+}
+
+.snake-body {
+   color: #b89aff
+}
+
+.snake-food {
+   color: #e6be77
+}
+
+.snake-empty {
+   color: #504660
+}
+
+.snake-status {
+   min-height: 1.45em;
+   color: #c4a1ff
+}
+
+.snake-status.snake-error {
+   color: #f299ad
+}
+
+.snake-actions,
+.snake-dpad {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   flex-wrap: wrap
+}
+
+.snake-actions span {
+   font-size: .86em;
+   color: #b6a8c8
+}
+
+.snake-game button {
+   font: inherit;
+   background: transparent;
+   color: #e5e0ec;
+   border: 1px solid var(--line);
+   padding: 8px 12px;
+   min-height: 36px;
+   cursor: default;
+   transition: background .15s, color .15s, border-color .15s
+}
+
+.snake-game button:not(:disabled):hover,
+.snake-game button:focus-visible {
+   background: var(--green);
+   color: #100d18;
+   border-color: var(--green)
+}
+
+.snake-game button:disabled {
+   opacity: .45
+}
+
+.snake-dpad button {
+   min-width: 44px;
+   min-height: 44px
+}
+
+.terminal-surface {
+    position: relative;
+    min-width: 0;
+    display: flow-root;
+}
+
+.terminal-shell {
+    display: flow-root;
+}
+
+.terminal-shell[aria-hidden="true"] {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.terminal-surface > .snake-game {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.snake-game > :not(.snake-board) {
+    flex-shrink: 0;
+}
+
+@media (hover:hover) and (pointer:fine) {
+   .snake-dpad {
+      display: none
+   }
+}
+
+@media (max-width: 650px) {
+   .snake-game {
+      gap: 9px;
+   }
+
+   .snake-board {
+      min-height: 180px;
+      padding: 5px;
+   }
+
+   .snake-actions span {
+      flex-basis: 100%;
+   }
+
+   .snake-game button {
+      min-height: 36px;
+   }
+}
+
+@media(prefers-reduced-motion:reduce) {
+   .snake-game button {
+      transition: none
+   }
+}

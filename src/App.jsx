@@ -11,6 +11,8 @@ import SeasonalBackground from "./components/SeasonalBackground.jsx";
 import MatrixBackground from "./components/MatrixBackground.jsx";
 import { getProjectPage } from "./projectPagination.js";
 
+import SnakeGame from "./components/SnakeGame.jsx";
+
 const EMAIL = "luqasward@protonmail.com";
 const LINKS = { github: "https://github.com/Wardiusz", linkedin: "https://www.linkedin.com/in/luqasward", discord: "https://discord.com/users/307942044855304193" };
 const SECTIONS = ["home", "terminal", "about", "stack", "projects", "contact"];
@@ -60,9 +62,11 @@ function TerminalWindow() {
   const [position,setPosition] = useState(0);
   const [draft,setDraft] = useState("");
   const [pending,setPending] = useState([]);
+  const [playingSnake,setPlayingSnake]=useState(false);
+  const restoreInput=useRef(false);
   const outputRef = useRef(null);
   const inputRef = useRef(null);
-  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear"];
+  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake"];
 
   useEffect(() => {
     if (!pending.length) 
@@ -76,9 +80,25 @@ function TerminalWindow() {
     const timer=setTimeout(()=>{setHistory(h=>[...h,pending[0]]);setPending(q=>q.slice(1));},65);
 
     return ()=>clearTimeout(timer);
-  },[pending,reduce]);
+  },[pending,reduce]
+);
 
-  useEffect(()=>{ const el=outputRef.current; 
+  useEffect(()=>{
+    if (!playingSnake && restoreInput.current) { 
+      restoreInput.current=false;
+      inputRef.current?.focus({preventScroll:true});
+    }
+  },[playingSnake]);
+
+  function exitSnake(score){
+    restoreInput.current=true;setPlayingSnake(false);
+    setHistory(h=>[...h,{type:"system",text:`[ GAME ] Snake exited — score: ${score}.`}]);
+  }
+
+
+  useEffect(()=>{ 
+    const el=outputRef.current; 
+
     if (el) 
       el.scrollTop=el.scrollHeight;
   },[history]);
@@ -99,8 +119,15 @@ function TerminalWindow() {
       return;
     }
 
+    if (name === "snake") {
+        setHistory(h => [...h, ...pending, { type: "input", text: `visitor@wardiusz:~$ ${command}` }]);
+        setPending([]);
+        setPlayingSnake(true);
+        return;
+    }
+
     const responses={
-      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
+      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "clear — reset screen", "snake — play ASCII Snake", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
       whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Aspiring backend developer based in Poland.", "Java · Spring Boot · APIs · databases", "I use Arch, btw."],
       about:["Passionate programmer who wants to build useful, secure and enjoyable software.","Interested in music, games, cars and technology."],
       stack:stack.map(g=>`${g.group}: ${g.items.join(", ")}`),
@@ -111,6 +138,7 @@ function TerminalWindow() {
       banner:[ASCII],ls:[SECTIONS.join("  ")],pwd:["/home/visitor/portfolio"],
       github:["Opening GitHub..."],linkedin:["Opening LinkedIn..."],discord:["Opening Discord..."]
     };
+
     let lines=Object.hasOwn(responses,name)?responses[name]:[`command not found: ${name}. Type help.`];
 
     if (name==="cd") { 
@@ -129,6 +157,7 @@ function TerminalWindow() {
     if (Object.hasOwn(LINKS,name))
       window.open(LINKS[name],"_blank","noopener,noreferrer");
   }
+
   function onKey(e){
     if (e.nativeEvent.isComposing)
       return;
@@ -161,12 +190,17 @@ function TerminalWindow() {
   }
 
   return <div className="terminal-window">
-    <div className="terminal-top"><div className="traffic"><i/><i/><i/></div><span><Terminal size={12}/> visitor@wardiusz: ~/portfolio</span><span className="terminal-live"><b/> INTERACTIVE</span></div>
+    <div className="terminal-top"><div className="traffic"><i/><i/><i/></div><span><Terminal size={12}/> visitor@wardiusz: ~/portfolio</span><span className="terminal-live"><b/> {playingSnake?"GAME":"INTERACTIVE"}</span></div>
     <div className="terminal-body">
+      <div className="terminal-surface">
+      <div className="terminal-shell" aria-hidden={playingSnake || undefined} inert={playingSnake ? "" : undefined}>
       <div className="terminal-path">guest session <span>— your commands run locally</span></div>
       <div ref={outputRef} className="terminal-output terminal-history" role="log" aria-label="Terminal output">{history.map((line,i)=><div key={i} className={`log ${line.type}`}>{line.text}</div>)}{pending.length>0&&<div className="log system" aria-hidden="true">▌</div>}</div>
-      <form className="terminal-command" onSubmit={e=>{e.preventDefault(); runCommand(value);}}><label htmlFor="terminal-input">visitor@wardiusz:~$</label><input ref={inputRef} id="terminal-input" value={value} onChange={e=>setValue(e.target.value)} onKeyDown={onKey} placeholder="try whoami" autoComplete="off" spellCheck={false} aria-label="Enter terminal command"/><button type="submit" aria-label="Run command"><ArrowUpRight size={15}/></button></form>
-      <div className="terminal-hints"><span>TRY:</span>{["whoami","help","neofetch"].map(cmd=><button type="button" key={cmd} onClick={()=>{runCommand(cmd); inputRef.current?.focus();}}>{cmd}</button>)}</div>
+      <form className="terminal-command" onSubmit={e=>{e.preventDefault();runCommand(value);}}><label htmlFor="terminal-input">visitor@wardiusz:~$</label><input ref={inputRef} id="terminal-input" value={value} onChange={e=>setValue(e.target.value)} onKeyDown={onKey} placeholder="try whoami" autoComplete="off" spellCheck={false} aria-label="Enter terminal command"/><button type="submit" aria-label="Run command"><ArrowUpRight size={15}/></button></form>
+      <div className="terminal-hints"><span>TRY:</span>{["whoami","help","neofetch","snake"].map(cmd=><button type="button" key={cmd} onClick={()=>{runCommand(cmd);inputRef.current?.focus();}}>{cmd}</button>)}</div>
+      </div>
+      {playingSnake && <SnakeGame onExit={exitSnake}/>}
+      </div>
     </div>
   </div>;
 }
