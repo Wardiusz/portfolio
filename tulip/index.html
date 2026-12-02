@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TULIP — Plan zajęć</title>
+<link rel="icon" type="image/svg+xml" href="/tulip-assets/tulip-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/kursor@0.1.6/dist/kursor.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/kursor@0.1.6/dist/kursor.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches && typeof window.kursor === 'function') {
+    new window.kursor({ removeDefaultCursor: false, type: 3, color: '#FFFFFF' });
+    document.documentElement.classList.add('has-custom-cursor');
+  }
+});
+</script>
+<style>html { background: #0b0912; }</style>
+<link rel="stylesheet" href="%BASE_URL%assets/startup/loader.css">
+</head>
+<body>
+<div id="page-loader" data-page="tulip">
+      <div class="loader-content">
+        <div class="pixel-lane" aria-hidden="true">
+          <div class="pixel-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pixel-pac">
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path class="mouth-closed" fill="currentColor" d="M3 0H9V1H11V3H12V9H11V11H9V12H3V11H1V9H0V3H1V1H3Z" />
+              <path class="mouth-open" fill="currentColor" d="M3 0H9V1H11V3H12V4H10V5H8V6H6V7H8V8H10V9H12V10H11V11H9V12H3V11H1V9H0V3H1V1H3Z" />
+              <rect x="7" y="2" width="1" height="1" fill="#0b0912" />
+            </svg>
+          </div>
+        </div>
+        <p id="loader-label" class="loader-label" role="status" hidden></p>
+        <a id="loader-retry" href="" hidden>Odśwież stronę</a>
+        <noscript>Włącz JavaScript, aby otworzyć TULIP.</noscript>
+      </div>
+      <canvas id="pixel-reveal" aria-hidden="true" hidden></canvas>
+    </div>
+    <div id="root" inert></div>
+<script src="%BASE_URL%assets/startup/loader.js"></script>
+<script type="module" src="./src/main.jsx"></script>
+</body>
+</html>
