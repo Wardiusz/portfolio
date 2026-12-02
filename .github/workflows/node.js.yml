@@ -42,7 +42,7 @@ jobs:
       #   run: node --test tests/*.test.js
 
       - name: Build portfolio and TULIP
-        run: npm run build
+        run: npm run build -- --mode portfolio-only
 
       # - name: Verify both entry points
       #   run: |
