@@ -2,7 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Redirect old bookmarks and SPA-fallback requests to the actual Tulip document. -->
     <script>
       if (location.pathname === '/tulip' || (location.pathname === '/' && /^#\/tulip\/?$/.test(location.hash))) {
         location.replace('/tulip/' + location.search);
@@ -13,7 +12,8 @@
     <link rel="icon" type="image/png" href="%BASE_URL%assets/img/neco-arc-chaos.png" />
     <meta name="description" content="Łukasz Wardecki — Backend Developer. Java, Spring Boot, REST APIs and databases." />
     <title>wardiusz.dev — Backend Developer</title>
-    <style>html { background: #0b0912; }</style>
+    <script src="%BASE_URL%assets/startup/loader-theme.js"></script>
+    <style>html { background: var(--startup-bg, #0b0912); }</style>
     <link rel="stylesheet" href="%BASE_URL%assets/startup/loader.css" />
     <style>
       @font-face {
@@ -44,7 +44,6 @@
             <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
               <path class="mouth-closed" fill="currentColor" d="M3 0H9V1H11V3H12V9H11V11H9V12H3V11H1V9H0V3H1V1H3Z" />
               <path class="mouth-open" fill="currentColor" d="M3 0H9V1H11V3H12V4H10V5H8V6H6V7H8V8H10V9H12V10H11V11H9V12H3V11H1V9H0V3H1V1H3Z" />
-              <rect x="7" y="2" width="1" height="1" fill="#0b0912" />
             </svg>
           </div>
         </div>

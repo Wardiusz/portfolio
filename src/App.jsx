@@ -65,7 +65,7 @@ function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
   const restoreInput=useRef(false);
   const outputRef = useRef(null);
   const inputRef = useRef(null);
-  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake","portfolio-color"];
+  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake","color"];
   
   useEffect(() => {
     if (!pending.length)
@@ -124,7 +124,7 @@ function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
       setPending([]);setPlayingSnake(true);return;
     }
     const responses={
-      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "snake — play ASCII Snake", "portfolio-color --help — customize appearance", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
+      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "snake — play ASCII Snake", "color --help — customize appearance", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
       whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Aspiring backend developer based in Poland.", "Java · Spring Boot · APIs · databases", "I use Arch, btw."],
       about:["Passionate programmer who wants to build useful, secure and enjoyable software.","Interested in music, games, cars and technology."],
       stack:stack.map(g=>`${g.group}: ${g.items.join(", ")}`),
@@ -137,7 +137,7 @@ function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
     };
     let lines = Object.hasOwn(responses,name) ? responses[name] : [`command not found: ${name}. Type help.`];
 
-    if(name === "portfolio-color") {
+    if(name === "color") {
       try {
         const result = parseThemeCommand(command, theme, normalizeCssColor);
         if (result.action === "help") 

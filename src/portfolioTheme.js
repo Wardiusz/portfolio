@@ -2,21 +2,21 @@
 export const THEME_KEY = 'wardiusz:portfolio-theme:v1';
 export const DEFAULT_THEME = Object.freeze({color: null, mode: 'dark'});
 export const THEME_HELP = [
-  'portfolio-color --change <HEX | RGB | CSS name> [--mode dark|light|auto]',
-  'portfolio-color --mode dark|light|auto',
-  'portfolio-color --reset | --help',
-  'portfolio-color — show current settings',
+  'color --change <HEX | RGB | CSS name> [--mode dark|light|auto]',
+  'color --mode dark|light|auto',
+  'color --reset | --help',
+  'color — show current settings',
 ];
 const MODES = ['dark', 'light', 'auto'];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 export function parseThemeCommand(raw, current, normalizeColor) {
-  const args = raw.trim().replace(/^portfolio-color\b/i, '').trim();
+  const args = raw.trim().replace(/^color\b/i, '').trim();
   if (!args) return {theme: current, action: 'show'};
   if (args === '--help') return {theme: current, action: 'help'};
   if (args === '--reset') return {theme: {...DEFAULT_THEME}, action: 'apply'};
   const tokens = args.match(/"[^"\n]*"|'[^'\n]*'|[^\s"']+/g) || [];
-  if (tokens.join(' ').replace(/\s+/g,' ') !== args.replace(/\s+/g,' ')) throw Error('Invalid quoting. Type portfolio-color --help.');
+  if (tokens.join(' ').replace(/\s+/g,' ') !== args.replace(/\s+/g,' ')) throw Error('Invalid quoting. Type color --help.');
   const next = {...current};
   const seen = new Set();
   for (let i = 0; i < tokens.length;) {

@@ -1092,10 +1092,14 @@ body :is(a, button, summary, select, label, input[type=checkbox], .ev, .mg .c) {
   }
 }
 
-/* White animated DOM cursor is disabled on light backgrounds; the native SVG
-   has a dark outline and remains legible in either system theme. */
-html[data-portfolio-mode="light"].has-custom-cursor :is(.kursor, .kursorChild) {
-  display: none !important
+html[data-portfolio-mode="light"].has-custom-cursor
+    :is(.kursor, .kursorChild) {
+    display: none !important;
+}
+
+html[data-portfolio-mode="light"].has-custom-cursor:has(#page-loader)
+    :is(.kursor, .kursorChild) {
+    display: block !important;
 }
 
 /* Motion is scoped to Tulip; never animate layout or the live time marker. */
@@ -1184,20 +1188,6 @@ html {
   .site-brand:hover .site-brand-mark {
     background: var(--acc);
     color: var(--oa);
-  }
-}
-
-/* The animated DOM cursor sits below the startup overlay, so use the native
-   SVG cursor there, including its retry link. */
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-
-  html body #page-loader,
-  html body #page-loader * {
-    cursor: var(--tulip-pointer) !important;
-  }
-
-  html:has(#page-loader) :is(.kursor, .kursorChild) {
-    visibility: hidden !important;
   }
 }
 
