@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { m, norm, SC, saveSC, scanMode, scanReady, ymd, pd, ad } from './lib.js';
+import { m, norm, SC, saveSC, scanMode, scanReady, ymd, pd, ad, PROMPT } from './lib.js';
 import { tr, dayList } from './i18n.js';
 import { CliNotice } from './feedback.jsx';
 
@@ -12,9 +12,16 @@ export function Modal({ open, onClose, children }) {
 
 export function PlanDialog({ plan, sm, onScan, onAdd, onImport, onClose }) {
   const [js, setJs] = useState(''), [pe, setFeedback] = useState(null);
-  const setPe = (text, tone = 'info', command = './configure-scan.sh') => setFeedback({ text, tone, command });
+  const setPe = (text, tone = 'info', command = 'cat ./configure-scan.txt') => setFeedback({ text, tone, command });
   const [c, setC] = useState(() => { const s = SC(); return { prov: 'gemini', key: '', model: '', fallback: '', url: '', code: '', ...s, mode: scanMode(s) }; });
   const svc = useRef();
+  const promptRef = useRef();
+  const copyPrompt = async () => {
+    try { await navigator.clipboard.writeText(PROMPT); setPe(tr('copied'), 'success', '/copy-prompt.sh'); }
+    catch { promptRef.current?.focus(); promptRef.current?.select(); setPe(tr('copyManual'), 'info', './copy-prompt.sh'); }
+  };
+  const chooseProvider = (prov) => setC(prev => ({ ...prev, prov, key: '', model: '', fallback: '', mode: prov === 'openai' ? 'worker' : prev.mode }));
+  const chooseMode = (mode) => setC(prev => ({ ...prev, mode, ...(mode === 'direct' && ['auto', 'openai'].includes(prev.prov) ? { prov: 'gemini', key: '', model: '', fallback: '' } : {}) }));
   useEffect(() => { if (svc.current && !scanReady()) svc.current.open = true; }, []);
   const scan = () => (sm || scanReady() ? onScan() : setPe(tr('needSetup'), 'error'));
   const exp = () => {
@@ -24,7 +31,7 @@ export function PlanDialog({ plan, sm, onScan, onAdd, onImport, onClose }) {
     try { navigator.clipboard.writeText(j).then(() => setPe(tr('copied'), 'success', './export-json.sh'), manual); } catch { manual(); }
   };
   const imp = () => {
-    let r; try { r = JSON.parse(js); } catch { setPe(tr('badJson'), 'error', './import-json.sh'); return; }
+    let r; try { r = JSON.parse(js.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); } catch { setPe(tr('badJson'), 'error', './import-json.sh'); return; }
     if (Array.isArray(r)) r = { events: r };
     const ev = (Array.isArray(r?.events) ? r.events : []).map(norm).filter(Boolean);
     if (!ev.length) { setPe(tr('noBlocks'), 'error', './import-json.sh'); return; }
@@ -38,9 +45,19 @@ export function PlanDialog({ plan, sm, onScan, onAdd, onImport, onClose }) {
         <button onClick={onAdd}>{tr('addBlock')}</button>
       </div>
       <details>
-        <summary>{tr('expImp')}</summary>
+        <summary>{tr('expImp')} · ChatGPT</summary>
         <p className="sub" style={{ margin: '4px 0' }}>{tr('expImpHelp')}</p>
-        <textarea rows={6} spellCheck={false} value={js} onChange={(e) => setJs(e.target.value)} />
+        <details>
+          <summary>{tr('manualAi')}</summary>
+          <p className="sub">{tr('manualAiHelp')}</p>
+          <textarea ref={promptRef} rows={5} readOnly aria-label={tr('manualPrompt')} value={PROMPT} />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '6px 0' }}>
+            <button onClick={copyPrompt}>{tr('copyPrompt')}</button>
+            <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+          </div>
+          <p className="sub">{tr('manualAiImport')}</p>
+        </details>
+        <textarea rows={6} aria-label={tr('expImp')} spellCheck={false} value={js} onChange={(e) => setJs(e.target.value)} />
         <div style={{ display: 'flex', gap: 8, marginTop: 6 }}><button onClick={exp}>{tr('exportBtn')}</button><button onClick={imp}>{tr('importBtn')}</button></div>
       </details>
       {!sm && (
@@ -48,17 +65,18 @@ export function PlanDialog({ plan, sm, onScan, onAdd, onImport, onClose }) {
           <summary>{tr('scanSettings')}</summary>
           <div style={{ display: 'grid', gap: 6, marginTop: 6 }}>
             <label className="sub">{tr('mode')}
-              <select style={{ width: '100%', marginTop: 2 }} value={c.mode} onChange={(e) => setC({ ...c, mode: e.target.value })}>
+              <select style={{ width: '100%', marginTop: 2 }} value={c.mode} onChange={(e) => chooseMode(e.target.value)}>
                 <option value="direct">{tr('modeDirect')}</option>
                 <option value="worker">{tr('modeWorker')}</option>
               </select>
             </label>
             <label className="sub">{tr('provider')}
-              <select style={{ width: '100%', marginTop: 2 }} value={c.mode === 'direct' && c.prov === 'auto' ? 'gemini' : c.prov} onChange={(e) => setC({ ...c, prov: e.target.value })}>
+              <select style={{ width: '100%', marginTop: 2 }} value={c.mode === 'direct' && c.prov === 'auto' ? 'gemini' : c.prov} onChange={(e) => chooseProvider(e.target.value)}>
                 {c.mode === 'worker' && <option value="auto">{tr('provAuto')}</option>}
-                <option value="gemini">Gemini</option><option value="claude">Claude</option>
+                <option value="gemini">Gemini</option><option value="claude">Claude</option><option value="openai">ChatGPT / OpenAI (Worker)</option>
               </select>
             </label>
+            {c.prov === 'openai' && <p className="sub" style={{ margin: 0 }}>{tr('openaiWorkerNote')}</p>}
             {c.mode === 'direct' ? (
               <>
                 <input type="password" placeholder={tr('apiKey')} autoComplete="off" value={c.key} onChange={(e) => setC({ ...c, key: e.target.value })} />
@@ -73,12 +91,13 @@ export function PlanDialog({ plan, sm, onScan, onAdd, onImport, onClose }) {
               </>
             )}
             <button onClick={() => {
-              const url = c.url.trim(), key = c.key.trim();
+              const url = c.url.trim(), key = c.mode === 'direct' ? c.key.trim() : '';
               if (c.mode === 'worker' && !/^https:\/\//.test(url)) { setPe(tr('urlHttps'), 'error'); return; }
-              if (c.mode === 'worker' && /(gemini|aistudio)\.google\.com|anthropic\.com/.test(url)) { setPe(tr('urlProvider'), 'error'); return; }
+              if (c.mode === 'worker' && /(gemini|aistudio)\.google\.com|anthropic\.com|openai\.com|chatgpt\.com/.test(url)) { setPe(tr('urlProvider'), 'error'); return; }
+              if (c.prov === 'openai' && !c.code.trim()) { setPe(tr('openaiAccessCode'), 'error'); return; }
               if (c.mode === 'direct' && !key) { setPe(tr('pasteKey'), 'error'); return; }
               saveSC({ ...c, key, url, model: c.model.trim(), fallback: c.fallback.trim() });
-              setPe(c.mode === 'direct' && c.prov !== 'claude' && !key.startsWith('AIza') ? tr('geminiKeyWarn') : tr('saved'), 'success');
+              setPe(c.mode === 'direct' && ['gemini', 'auto'].includes(c.prov) && !key.startsWith('AIza') ? tr('geminiKeyWarn') : tr('saved'), 'success');
             }}>{tr('save')}</button>
           </div>
         </details>

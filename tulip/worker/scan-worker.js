@@ -1,12 +1,14 @@
-// Cloudflare Worker: pośrednik między stroną z planem a API Claude albo Gemini.
+// Cloudflare Worker: pośrednik między stroną z planem a API Claude, Gemini lub OpenAI.
 // Klucze API zostają w Workerze i nigdy nie trafiają do przeglądarki.
 // Dostawcę wybierasz na stronie (Plan → Usługa skanowania). "Auto" używa Claude,
-// a gdy brak jego klucza, Gemini.
+// a gdy brak jego klucza, Gemini, następnie OpenAI.
 //
 // Ustawienia (Workers → Settings → Variables and Secrets):
 //   ANTHROPIC_API_KEY (Secret)  klucz z console.anthropic.com   — wymagany dla Claude
 //   GEMINI_API_KEY    (Secret)  klucz z Google AI Studio        — wymagany dla Gemini
-//   ACCESS_CODE       (Secret, zalecany)  kod, który wpiszesz na stronie
+//   OPENAI_API_KEY    (Secret)  klucz z platform.openai.com/api-keys
+//   MODEL_OPENAI      (zmienna, opcjonalna) domyślnie gpt-5.4-mini
+//   ACCESS_CODE       (Secret, wymagany dla OpenAI)  kod, który wpiszesz na stronie
 //   ALLOWED_ORIGIN    (zmienna, zalecana) adres Twojej strony, np. https://login.github.io
 //   MODEL_CLAUDE      (zmienna, opcjonalna) domyślnie claude-sonnet-5-5
 //   MODEL_GEMINI      (zmienna, opcjonalna) domyślnie gemini-3.5-flash
@@ -60,6 +62,28 @@ async function viaGemini(env, { image, mediaType, prompt }) {
   return { text: parts.map((p) => p.text || '').join('') };
 }
 
+async function viaOpenAI(env, { image, mediaType, prompt }) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${env.OPENAI_API_KEY}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: env.MODEL_OPENAI || 'gpt-5.4-mini',
+      max_completion_tokens: 8000,
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'user', content: [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: `data:${mediaType};base64,${image}`, detail: 'high' } },
+      ] }],
+    }),
+  });
+  if (!r.ok) return { status: r.status };
+  const d = await r.json();
+  return { text: d.choices?.[0]?.message?.content || '' };
+}
+
 export default {
   async fetch(req, env) {
     const cors = {
@@ -85,15 +109,19 @@ export default {
     } catch {
       return out({ error: 'bad json' }, 400);
     }
-    const { image, mediaType = 'image/jpeg', prompt } = body;
-    if (!image || !prompt || image.length > 7_000_000) return out({ error: 'bad request' }, 400);
+    const { image, mediaType = 'image/jpeg', prompt } = body || {};
+    if (typeof image !== 'string' || !image || typeof prompt !== 'string' || !prompt || image.length > 7_000_000 || !['image/jpeg', 'image/png', 'image/webp'].includes(mediaType)) return out({ error: 'bad request' }, 400);
 
-    const has = { claude: !!env.ANTHROPIC_API_KEY, gemini: !!env.GEMINI_API_KEY };
+    const has = { claude: !!env.ANTHROPIC_API_KEY, gemini: !!env.GEMINI_API_KEY, openai: !!env.OPENAI_API_KEY };
+    const handlers = { claude: viaClaude, gemini: viaGemini, openai: viaOpenAI };
     let prov = body.provider || 'auto';
-    if (prov === 'auto') prov = has.claude ? 'claude' : has.gemini ? 'gemini' : '';
-    if (!has[prov]) return out({ error: 'provider_unavailable' }, 400);
+    if (prov === 'auto') prov = Object.keys(has).find(key => has[key]);
+    if (!Object.hasOwn(handlers, prov) || !has[prov]) return out({ error: 'provider_unavailable' }, 400);
+    if (prov === 'openai' && !env.ACCESS_CODE) return out({ error: 'access_code_required' }, 403);
 
-    const res = await (prov === 'claude' ? viaClaude : viaGemini)(env, { image, mediaType, prompt });
+    let res;
+    try { res = await handlers[prov](env, { image, mediaType, prompt }); }
+    catch { return out({ error: 'upstream', provider: prov }, 502); }
     if (res.status) return out({ error: 'upstream', provider: prov, status: res.status }, 502);
 
     const found = (res.text || '').match(/\{[\s\S]*\}/);

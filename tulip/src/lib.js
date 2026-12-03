@@ -120,7 +120,8 @@ async function shrink(f) {
   c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.9).split(',')[1];
 }
-export const scanMode = (c) => c.mode || 'direct';
+// OpenAI credentials belong on the Worker, never in the browser.
+export const scanMode = (c) => c.prov === 'openai' ? 'worker' : (c.mode || 'direct');
 export const scanReady = () => { const c = SC(); return scanMode(c) === 'worker' ? !!c.url : !!c.key; };
 const pickJson = (text) => {
   const f = (text || '').match(/\{[\s\S]*\}/); if (!f) throw { code: 'invalid_json' };
@@ -159,6 +160,8 @@ async function once(img, c, model) {
 
 // Ponawia chwilowe błędy dostawcy (np. 503 "high demand"), a potem próbuje modelu zapasowego.
 export async function directCall(img, c, note, unit = 3000) {
+  if (c.prov === 'openai') throw { code: 'worker_required' };
+  if (c.prov && !['claude', 'gemini', 'auto'].includes(c.prov)) throw { code: 'invalid_provider' };
   const models = c.prov === 'claude' ? [c.model || 'claude-sonnet-5-5']
     : [c.model || 'gemini-3.5-flash', ...(c.fallback && c.fallback !== c.model ? [c.fallback] : [])];
   let first;
@@ -199,8 +202,9 @@ export async function readPlan(f, sm, note, stage = () => {}) {
   return r.json();
 }
 
-const ERR = { not_granted: 'eNotGranted', rate_limited: 'eRate', image_rejected: 'eImage', invalid_json: 'eJson', nourl: 'eNoUrl', nokey: 'eNoKey', badkey: 'eBadKey', http403: 'e403', http429: 'e429', http503: 'e503' };
+const ERR = { worker_required: 'openaiWorkerNote', invalid_provider: 'eProvider', not_granted: 'eNotGranted', rate_limited: 'eRate', image_rejected: 'eImage', invalid_json: 'eJson', nourl: 'eNoUrl', nokey: 'eNoKey', badkey: 'eBadKey', http403: 'e403', http429: 'e429', http503: 'e503' };
 export function scanError(e) {
+  if (e && e.err === 'access_code_required') return tr('openaiAccessCode');
   if (e && e.err === 'provider_unavailable') return tr('eProvider');
   if (e && ERR[e.code]) return tr(ERR[e.code]);
   if (e && /^http/.test(e.code || '')) return tr('eHttp', { c: e.code.slice(4), d: e.err ? ': ' + e.err : '' });
