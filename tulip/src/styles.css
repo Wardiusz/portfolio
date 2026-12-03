@@ -1,3 +1,4 @@
+/* Tulip uses the portfolio's terminal palette, while retaining native calendar scrolling. */
 @font-face {
   font-family: OCROneWebRegular;
   font-weight: 400;
@@ -21,25 +22,23 @@
   --panel2: #eee6fa;
   --hover: #e9def7;
   color-scheme: light;
-  scrollbar-color: #7757b5 var(--bg);
+  scrollbar-color: var(--acc) var(--bg);
   scrollbar-width: thin
 }
 
-@media(prefers-color-scheme:dark) {
-  :root {
-    --bg: #0b0912;
-    --card: #151020;
-    --fg: #e5e0ec;
-    --mut: #a19aad;
-    --line: #392d4d;
-    --acc: #c4a1ff;
-    --oa: #0b0912;
-    --evl: 20%;
-    --evb: 64%;
-    --panel2: #1a1428;
-    --hover: #211833;
-    color-scheme: dark
-  }
+:root[data-portfolio-mode="dark"] {
+  --bg: #0b0912;
+  --card: #151020;
+  --fg: #e5e0ec;
+  --mut: #a19aad;
+  --line: #392d4d;
+  --acc: #c4a1ff;
+  --oa: #0b0912;
+  --evl: 20%;
+  --evb: 64%;
+  --panel2: #1a1428;
+  --hover: #211833;
+  color-scheme: dark
 }
 
 html {
@@ -485,17 +484,16 @@ summary {
 
 
 /* Site chrome matches the portfolio, but the calendar remains a normal scrollable page. */
+/* Match the portfolio's ambient purple glow without covering the calendar. */
 .tulip-shell {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-image:
-    radial-gradient(ellipse at 75% 13%,
-      rgba(91, 53, 145, .13),
-      transparent 32%),
-    radial-gradient(ellipse at 12% 54%,
-      rgba(73, 47, 112, .07),
-      transparent 27%);
+  background-image: radial-gradient(ellipse at 75% 13%, rgba(91, 53, 145, .13), transparent 32%), radial-gradient(ellipse at 12% 54%, rgba(73, 47, 112, .07), transparent 27%);
+}
+
+:root[data-portfolio-mode="light"] .tulip-shell {
+  background-image: radial-gradient(ellipse at 75% 13%, rgba(134, 112, 245, .13), transparent 32%), radial-gradient(ellipse at 12% 54%, rgba(104, 66, 171, .07), transparent 27%);
 }
 
 .tulip-site-nav {
@@ -981,10 +979,10 @@ body :is(a, button, summary, select, label, input[type=checkbox], .ev, .mg .c) {
   }
 }
 
-@media (prefers-color-scheme:dark) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
 
-  html.has-custom-cursor:not(:has(dialog[open])) body,
-  html.has-custom-cursor:not(:has(dialog[open])) body :is(a, button, summary, select, label, input[type=checkbox], input[type=radio], input[type=file], .ev, .mg .c) {
+  html[data-portfolio-mode="dark"].has-custom-cursor:not(:has(dialog[open])) body,
+  html[data-portfolio-mode="dark"].has-custom-cursor:not(:has(dialog[open])) body :is(a, button, summary, select, label, input[type=checkbox], input[type=radio], input[type=file], .ev, .mg .c) {
     cursor: none !important
   }
 }
@@ -1096,10 +1094,8 @@ body :is(a, button, summary, select, label, input[type=checkbox], .ev, .mg .c) {
 
 /* White animated DOM cursor is disabled on light backgrounds; the native SVG
    has a dark outline and remains legible in either system theme. */
-@media(prefers-color-scheme:light) {
-  html.has-custom-cursor :is(.kursor, .kursorChild) {
-    display: none !important
-  }
+html[data-portfolio-mode="light"].has-custom-cursor :is(.kursor, .kursorChild) {
+  display: none !important
 }
 
 /* Motion is scoped to Tulip; never animate layout or the live time marker. */
@@ -1211,11 +1207,9 @@ html {
   --cli-error: #a8324b
 }
 
-@media(prefers-color-scheme:dark) {
-  :root {
-    --cli-success: #7bd9a3;
-    --cli-error: #ff94a8
-  }
+:root[data-portfolio-mode="dark"] {
+  --cli-success: #7bd9a3;
+  --cli-error: #ff94a8
 }
 
 .scan-feedback {
@@ -1540,4 +1534,25 @@ button:disabled {
   .scan-preview {
     height: 180px
   }
+}
+
+/* Map the shared palette to Tulip's existing semantic variables. */
+:root[data-portfolio-themed] {
+  --bg: var(--portfolio-bg);
+  --card: var(--portfolio-panel);
+  --panel2: var(--portfolio-panel2);
+  --fg: var(--portfolio-text);
+  --mut: var(--portfolio-muted);
+  --acc: var(--portfolio-accent);
+  --oa: var(--portfolio-on-accent);
+  --line: color-mix(in srgb, var(--acc) 25%, var(--card));
+  --hover: color-mix(in srgb, var(--acc) 12%, var(--card));
+  --cli-success: var(--portfolio-success);
+  --cli-error: var(--portfolio-error);
+}
+
+:root[data-portfolio-themed] .tulip-shell {
+  background-image:
+    radial-gradient(ellipse at 75% 13%, color-mix(in srgb, var(--portfolio-raw) 13%, transparent), transparent 32%),
+    radial-gradient(ellipse at 12% 54%, color-mix(in srgb, var(--portfolio-raw) 7%, transparent), transparent 27%);
 }

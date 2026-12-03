@@ -10,8 +10,8 @@ import { seasonalTheme } from "./seasonal.js";
 import SeasonalBackground from "./components/SeasonalBackground.jsx";
 import MatrixBackground from "./components/MatrixBackground.jsx";
 import { getProjectPage } from "./projectPagination.js";
-
 import SnakeGame from "./components/SnakeGame.jsx";
+import { parseThemeCommand, normalizeCssColor, readTheme, storeTheme, applyTheme, resolveMode, THEME_HELP } from "./portfolioTheme.js";
 
 const EMAIL = "luqasward@protonmail.com";
 const LINKS = { github: "https://github.com/Wardiusz", linkedin: "https://www.linkedin.com/in/luqasward", discord: "https://discord.com/users/307942044855304193" };
@@ -44,7 +44,6 @@ const CONTACTS = [
 function Reveal({ children, className = "", delay = 0, as = "div" }) {
   const reduce = useReducedMotion();
   const Element = motion[as];
-
   return <Element className={className}
     initial={reduce ? false : { opacity: 0, y: 24 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -54,7 +53,7 @@ function Reveal({ children, className = "", delay = 0, as = "div" }) {
   </Element>;
 }
 
-function TerminalWindow() {
+function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
   const reduce = useReducedMotion();
   const [history, setHistory] = useState([{type:"ascii",text:ASCII},{type:"system",text:'Interactive shell — type help to get started.'}]);
   const [value,setValue] = useState("");
@@ -66,68 +65,66 @@ function TerminalWindow() {
   const restoreInput=useRef(false);
   const outputRef = useRef(null);
   const inputRef = useRef(null);
-  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake"];
-
+  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake","portfolio-color"];
+  
   useEffect(() => {
-    if (!pending.length) 
+    if (!pending.length)
       return;
 
-    if (reduce) {
-      setHistory(h=>[...h,...pending]);setPending([]);
+    if (reduce) { 
+      setHistory(h =>[...h,...pending]);
+      setPending([]);
       return;
     }
 
-    const timer=setTimeout(()=>{setHistory(h=>[...h,pending[0]]);setPending(q=>q.slice(1));},65);
+    const timer=setTimeout(() => {
+      setHistory(h => [...h,pending[0]]);
+      setPending(q => q.slice(1));
+    }, 65);
 
     return ()=>clearTimeout(timer);
-  },[pending,reduce]
-);
+
+  },[pending,reduce]);
+
+  useEffect(()=>{
+    const el = outputRef.current;
+    if(el)
+      el.scrollTop = el.scrollHeight;
+    }, [history]);
 
   useEffect(()=>{
     if (!playingSnake && restoreInput.current) { 
-      restoreInput.current=false;
+      restoreInput.current = false;
       inputRef.current?.focus({preventScroll:true});
-    }
-  },[playingSnake]);
+    }}, [playingSnake]);
 
   function exitSnake(score){
-    restoreInput.current=true;setPlayingSnake(false);
-    setHistory(h=>[...h,{type:"system",text:`[ GAME ] Snake exited — score: ${score}.`}]);
+    restoreInput.current=true;
+
+    setPlayingSnake(false);
+    setHistory(h => [...h,{type:"system",text:`[ GAME ] Snake exited — score: ${score}. Back to shell.`}]);
   }
-
-
-  useEffect(()=>{ 
-    const el=outputRef.current; 
-
-    if (el) 
-      el.scrollTop=el.scrollHeight;
-  },[history]);
-
   function runCommand(raw){
-    const command=raw.trim(); 
+    const command = raw.trim(); 
 
-    if (!command)
+    if(!command)
       return;
 
     const [name,...args]=command.toLowerCase().split(/\s+/);
-    setPast(p=>[...p,command]);setPosition(past.length+1);setValue("");setDraft("");
+    setPast(p => [...p,command]);setPosition(past.length+1);setValue("");setDraft("");
 
-    if (name==="clear") {
+    if(name === "clear"){
       setPending([]);
       setHistory([]);
-
       return;
     }
 
-    if (name === "snake") {
-        setHistory(h => [...h, ...pending, { type: "input", text: `visitor@wardiusz:~$ ${command}` }]);
-        setPending([]);
-        setPlayingSnake(true);
-        return;
+    if(name === "snake") {
+      setHistory(h => [...h,...pending,{type:"input",text:`visitor@wardiusz:~$ ${command}`}]);
+      setPending([]);setPlayingSnake(true);return;
     }
-
     const responses={
-      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "clear — reset screen", "snake — play ASCII Snake", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
+      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "snake — play ASCII Snake", "portfolio-color --help — customize appearance", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
       whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Aspiring backend developer based in Poland.", "Java · Spring Boot · APIs · databases", "I use Arch, btw."],
       about:["Passionate programmer who wants to build useful, secure and enjoyable software.","Interested in music, games, cars and technology."],
       stack:stack.map(g=>`${g.group}: ${g.items.join(", ")}`),
@@ -138,57 +135,66 @@ function TerminalWindow() {
       banner:[ASCII],ls:[SECTIONS.join("  ")],pwd:["/home/visitor/portfolio"],
       github:["Opening GitHub..."],linkedin:["Opening LinkedIn..."],discord:["Opening Discord..."]
     };
+    let lines = Object.hasOwn(responses,name) ? responses[name] : [`command not found: ${name}. Type help.`];
 
-    let lines=Object.hasOwn(responses,name)?responses[name]:[`command not found: ${name}. Type help.`];
-
-    if (name==="cd") { 
-      const target=(args[0]||"home").replace(/^\//,"");
+    if(name === "portfolio-color") {
+      try {
+        const result = parseThemeCommand(command, theme, normalizeCssColor);
+        if (result.action === "help") 
+          lines=THEME_HELP;
+        else if (result.action==="show") 
+          lines = [`Color: ${theme.color || "default purple"}`, `Mode: ${theme.mode} (${resolvedMode})`];
+        else {
+          const saved=onThemeChange(result.theme);
+          lines = [`[ OK ] Color: ${result.theme.color || "default purple"}`, `Mode: ${result.theme.mode}`, ...(saved ? [] : ["Settings applied for this session; local storage unavailable."])];
+        }
+      } catch(error) {lines=[`[ ERROR ] ${error.message}`];}
+    }
+    if (name === "cd") {
+      const target = (args[0]||"home").replace(/^\//,"");
 
       if (SECTIONS.includes(target)) {
-        lines=[`Navigating to /${target}`];
-        document.getElementById(target)?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+        lines = [`Navigating to /${target}`];
+        document.getElementById(target)?.scrollIntoView({ behavior:reduce ? "auto" : "smooth", block:"start"}); 
       } else 
-      lines=[`cd: no such section: ${target}`];
+        lines=[`cd: no such section: ${target}`];
     }
 
-    setHistory(h=>[...h,...pending,{type:"input",text:`visitor@wardiusz:~$ ${command}`}]);
-    setPending(lines.map(text=>({type:text===ASCII?"ascii":"output",text})));
+    setHistory(h => [...h,...pending,{type:"input", text:`visitor@wardiusz:~$ ${command}`}]);
+    setPending(lines.map(text => ({type:text===ASCII?"ascii":"output",text})));
 
     if (Object.hasOwn(LINKS,name))
       window.open(LINKS[name],"_blank","noopener,noreferrer");
   }
-
   function onKey(e){
     if (e.nativeEvent.isComposing)
       return;
     if (e.key==="ArrowUp"||e.key==="ArrowDown") {
       e.preventDefault();
-
       if (!past.length)
         return;
-
-      if (position===past.length&&e.key==="ArrowUp")
+      if (position === past.length&&e.key === "ArrowUp")
         setDraft(value);
+      const next = Math.max(0,Math.min(past.length,position + (e.key==="ArrowUp"?-1:1)));
+      setPosition(next);
+      setValue(next === past.length ? draft : past[next]);
+    }
 
-      const next=Math.max(0,Math.min(past.length,position+(e.key==="ArrowUp"?-1:1)));
-      setPosition(next);setValue(next===past.length?draft:past[next]);}
-
-    if (e.key==="Tab" && value.trim()) {
-      const hits=commandNames.filter(c=>c.startsWith(value.toLowerCase()));
-
-      if (hits.length===1){
-        e.preventDefault();setValue(hits[0]);
+    if (e.key === "Tab" && value.trim()) {
+      const hits = commandNames.filter(c => c.startsWith(value.toLowerCase()));
+      if (hits.length === 1) {
+        e.preventDefault();
+        setValue(hits[0]);
       }
     }
 
-    if (e.ctrlKey&&e.key.toLowerCase()==="l") {
+    if (e.ctrlKey&&e.key.toLowerCase() === "l") {
       e.preventDefault();
       setPending([]);
       setHistory([]);
       setValue("");
     }
   }
-
   return <div className="terminal-window">
     <div className="terminal-top"><div className="traffic"><i/><i/><i/></div><span><Terminal size={12}/> visitor@wardiusz: ~/portfolio</span><span className="terminal-live"><b/> {playingSnake?"GAME":"INTERACTIVE"}</span></div>
     <div className="terminal-body">
@@ -206,42 +212,47 @@ function TerminalWindow() {
 }
 
 function SectionNavigator(){
-  const [active,setActive]=useState("home");const reduce=useReducedMotion();
-
-  useEffect(()=>{
-    const deck=document.getElementById("slide-deck");
+  const [active,setActive]=useState("home");
+  const reduce=useReducedMotion();
+  useEffect(() => {
+    const deck = document.getElementById("slide-deck");
 
     if (!deck)
       return;
 
     function update(){
-      const top=deck.getBoundingClientRect().top;
-      const closest=SECTIONS.reduce((best,id)=>{
-        const distance=Math.abs(document.getElementById(id).getBoundingClientRect().top-top);
-        return distance<best.distance?{id,distance}:best;
-      },{id:"home",distance:Infinity});
+      const top = deck.getBoundingClientRect().top;
+      const closest = SECTIONS.reduce((best,id) => {
+        const distance = Math.abs(document.getElementById(id).getBoundingClientRect().top-top);
+
+        return distance<best.distance ? {id,distance} : best;
+      }, {id:"home",distance:Infinity});
 
       setActive(closest.id);
     }
-
-    function key(e){
-      if (e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.("input,textarea,button,a,[contenteditable=true]"))
+    function key(e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.("input,textarea,button,a,[contenteditable=true]"))
         return;
 
       if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.key))
         return;
 
-      const current=SECTIONS.findIndex(id=>id===active);
+      const current=SECTIONS.findIndex(id => id === active);
       const step=["ArrowLeft","ArrowUp","PageUp"].includes(e.key)?-1:1;
-      const index=e.key==="Home"?0:e.key==="End"?SECTIONS.length-1:Math.max(0,Math.min(SECTIONS.length-1,current+step));
-
+      const index = e.key === "Home" ? 0 : e.key === "End" ? SECTIONS.length-1:Math.max(0,Math.min(SECTIONS.length-1,current+step));
       e.preventDefault();document.getElementById(SECTIONS[index])?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
     }
 
-    deck.addEventListener("scroll",update,{passive:true});window.addEventListener("keydown",key);window.addEventListener("resize",update);update();
+    deck.addEventListener("scroll",update,{passive:true});
+    window.addEventListener("keydown",key);
+    window.addEventListener("resize",update);update();
 
-    return()=>{deck.removeEventListener("scroll",update);window.removeEventListener("keydown",key);window.removeEventListener("resize",update);};
-  },[active,reduce]);
+    return()=>{
+      deck.removeEventListener("scroll",update);
+      window.removeEventListener("keydown",key);
+      window.removeEventListener("resize",update);
+    };
+  }, [active,reduce]);
   return <nav className="section-navigator" aria-label="Slide navigation">{SECTIONS.map(id=><a key={id} href={`#${id}`} aria-label={id === "stack" ? "Technologies" : id} aria-current={active===id?"location":undefined}><i/><span>{id === "stack" ? "Technologies" : id.charAt(0).toUpperCase()+id.slice(1)}</span></a>)}</nav>;
 }
 
@@ -252,7 +263,9 @@ function TypingLine({ phrases }) {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce) 
+      return;
+
     const phrase = phrases[phraseIndex];
     const delay = !deleting && text === phrase ? 5000 : deleting ? 130 : 150;
     const timeout = window.setTimeout(() => {
@@ -260,14 +273,12 @@ function TypingLine({ phrases }) {
         setDeleting(true);
       else if (deleting && text === "") { 
         setDeleting(false); 
-        setPhraseIndex((i) => (i + 1) % phrases.length); 
-      } else 
-        setText(phrase.slice(0, text.length + (deleting ? -1 : 1)));
+        setPhraseIndex((i) => (i + 1) % phrases.length);
+      } else setText(phrase.slice(0, text.length + (deleting ? -1 : 1)));
     }, delay);
 
     return () => window.clearTimeout(timeout);
   }, [text, deleting, phraseIndex, reduce, phrases]);
-
   return <span className="typing-line" aria-label={reduce ? phrases[0] : phrases[phraseIndex]}>{reduce ? phrases[0] : text}<i aria-hidden="true"/></span>;
 }
 
@@ -305,11 +316,8 @@ function ProjectCarousel({ items }) {
   useEffect(() => {
     const media = window.matchMedia("(max-width: 900px)");
     const sync = () => { setCompact(media.matches); setDirection(0); };
-
     sync();
-
     media.addEventListener("change", sync);
-
     return () => media.removeEventListener("change", sync);
   }, []);
 
@@ -334,7 +342,6 @@ function ProjectCarousel({ items }) {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       e.stopPropagation();
-
       go(e.key === "ArrowLeft" ? -1 : 1);
     }
   }
@@ -370,24 +377,42 @@ function ProjectCarousel({ items }) {
 }
 
 export default function App() {
+  const [theme, setTheme] = useState(() => {
+    try {return readTheme(window.localStorage);} catch {return readTheme(null);}
+  });
+  const [prefersLight, setPrefersLight] = useState(() => window.matchMedia("(prefers-color-scheme: light)").matches);
+  const resolvedMode=resolveMode(theme.mode,prefersLight);
+
+  React.useLayoutEffect(() => {applyTheme(theme,prefersLight);}, [theme,prefersLight]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const sync = () => setPrefersLight(media.matches);
+
+    media.addEventListener("change",sync);sync();
+
+    return ()=>media.removeEventListener("change",sync);
+  }, []);
+
+  function changeTheme(next) {
+    setTheme(next);
+    try {
+      return storeTheme(next,window.localStorage);
+    } catch { return false; }
+  }
+
   const [season] = useState(() => seasonalTheme());
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const email = EMAIL;
   const copyEmail = async () => {
-    try { 
-      await navigator.clipboard.writeText(email);
-      setCopied(true); 
-      setTimeout(() => setCopied(false), 1800); 
-    } catch { 
-      window.location.href = `mailto:${email}`;
-    }
+    try { await navigator.clipboard.writeText(email); setCopied(true); setTimeout(() => setCopied(false), 1800); }
+    catch { window.location.href = `mailto:${email}`; }
   };
-
   const closeMenu = () => setMenuOpen(false);
 
   return <div className="site-shell">
-    {season.theme === "default" ? <MatrixBackground /> : <SeasonalBackground theme={season.theme} />}
+    {season.theme === "default" ? <MatrixBackground color={theme.color || (resolvedMode === "light" ? "#8670f5" : null)} mode={resolvedMode} /> : <SeasonalBackground theme={season.theme} mode={resolvedMode} />}
     <SectionNavigator />
     <header className="nav">
       <a className="brand" href="#home" onClick={closeMenu}><span className="brand-mark">W.</span><span>wardiusz<span className="dim">.dev</span></span></a>
@@ -416,7 +441,7 @@ export default function App() {
         </div>
         <div className="hero-visual">
           <div className="visual-label"><span>FIG. 001</span><div className="terminal-label-end"><span>LOCAL ENVIRONMENT</span><SlideIndex section="terminal" className="terminal-slide-index"/></div></div>
-          <TerminalWindow/>
+          <TerminalWindow theme={theme} onThemeChange={changeTheme} resolvedMode={resolvedMode}/>
           <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
           <div className="visual-caption">A glimpse into my world — where requests become results.</div>
         </div>
@@ -453,7 +478,7 @@ export default function App() {
           <div className="contact-links">{CONTACTS.map(({name, detail, url, icon: Icon}, i) => <Reveal key={name} className="contact-reveal" delay={0.14 + i * 0.07}><a className="contact-link" href={url} target={name === "Mail" ? undefined : "_blank"} rel={name === "Mail" ? undefined : "noopener noreferrer"}>
             <Icon size={22} aria-hidden="true"/><span><strong>{name}</strong><small>{detail}</small></span><ArrowUpRight size={16} aria-hidden="true"/>
           </a></Reveal>)}</div>
-          {/* <Reveal className="contact-actions" delay={0.42}><button className="copy-button" onClick={copyEmail}>{copied ? "COPIED TO CLIPBOARD" : "COPY EMAIL ADDRESS"} <span>{copied ? "✓" : "↗"}</span></button></Reveal> */}
+          <Reveal className="contact-actions" delay={0.42}><button className="copy-button" onClick={copyEmail}>{copied ? "COPIED TO CLIPBOARD" : "COPY EMAIL ADDRESS"} <span>{copied ? "✓" : "↗"}</span></button></Reveal>
           <div className="contact-bottom"><span>EXIT STATUS: 0</span><span>THANKS FOR STOPPING BY <span className="green-dot">✳</span></span></div>
         </div>
         <footer className="footer slide-footer"><a className="brand" href="#home"><span className="brand-mark">W.</span><span>wardiusz<span className="dim">.dev</span></span></a><span>DESIGNED & BUILT WITH INTENTION · 2026</span><div className="socials">{CONTACTS.map(({name,url,icon:Icon})=><a key={name} href={url} aria-label={name} target={name === "Mail" ? undefined : "_blank"} rel="noopener noreferrer"><Icon/></a>)}</div></footer>

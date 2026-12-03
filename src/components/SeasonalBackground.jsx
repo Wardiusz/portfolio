@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
-export default function SeasonalBackground({ theme }) {
+export default function SeasonalBackground({ theme, mode }) {
 
   const canvasRef = useRef(null);
   const reduced = useReducedMotion();
@@ -92,17 +92,22 @@ export default function SeasonalBackground({ theme }) {
         if (f.x < -4) 
           f.x = width + 4;
 
-        ctx.fillStyle = `rgba(255,255,255,${f.opacity})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = mode === 'light' ? `rgba(75,65,95,${f.opacity})` : `rgba(255,255,255,${f.opacity})`; 
+        ctx.beginPath(); 
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2); 
+        ctx.fill();
       }
       frame = requestAnimationFrame(draw);
     }
 
-    resize(); frame = requestAnimationFrame(draw);
+    resize(); 
+    
+    frame = requestAnimationFrame(draw);
 
     window.addEventListener('resize', resize);
 
     return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', resize); };
-  }, [theme, reduced]);
+  }, [theme, reduced, mode]);
 
   if (reduced) 
     return null;

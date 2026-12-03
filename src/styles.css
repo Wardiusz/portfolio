@@ -3,18 +3,18 @@
 
 :root {
    font-family: 'Manrope', sans-serif;
-   color: #dce7df;
-   background: #080b0a;
+   color: var(--portfolio-text, #dce7df);
+   background: var(--portfolio-bg, #080b0a);
    font-synthesis: none;
    text-rendering: optimizeLegibility;
-   --bg: #080b0a;
-   --panel: #0d1310;
-   --panel2: #101a14;
-   --line: rgba(185, 166, 215, .14);
-   --muted: #718078;
-   --text: #dce7df;
-   --green: #c4a1ff;
-   --green2: #9b6bff;
+   --bg: var(--portfolio-bg, #080b0a);
+   --panel: var(--portfolio-panel, #0d1310);
+   --panel2: var(--portfolio-panel2, #101a14);
+   --line: var(--portfolio-tint-14, rgba(185, 166, 215, .14));
+   --muted: var(--portfolio-muted, #718078);
+   --text: var(--portfolio-text, #dce7df);
+   --green: var(--portfolio-accent, #c4a1ff);
+   --green2: var(--portfolio-accent, #9b6bff);
    --mono: 'DM Mono', monospace
 }
 
@@ -54,7 +54,7 @@ button {
    inset: 0;
    z-index: -2;
    pointer-events: none;
-   background: radial-gradient(ellipse at 75% 13%, rgba(91, 53, 145, .13), transparent 32%), radial-gradient(ellipse at 12% 54%, rgba(73, 47, 112, .07), transparent 27%)
+   background: radial-gradient(ellipse at 75% 13%, var(--portfolio-tint-13, rgba(91, 53, 145, .13)), transparent 32%), radial-gradient(ellipse at 12% 54%, var(--portfolio-tint-07, rgba(73, 47, 112, .07)), transparent 27%)
 }
 
 .site-shell:after {
@@ -97,7 +97,7 @@ button {
    place-items: center;
    width: 31px;
    height: 31px;
-   border: 1px solid rgba(196, 161, 255, .5);
+   border: 1px solid var(--portfolio-tint-5, rgba(196, 161, 255, .5));
    color: var(--green);
    font-weight: 500
 }
@@ -112,7 +112,7 @@ button {
    align-items: center;
    gap: 34px;
    font: 11px var(--mono);
-   color: #9aa99f
+   color: var(--portfolio-muted, #9aa99f)
 }
 
 .nav-links a {
@@ -124,7 +124,7 @@ button {
 }
 
 .nav-contact {
-   border: 1px solid rgba(196, 161, 255, .4);
+   border: 1px solid var(--portfolio-tint-4, rgba(196, 161, 255, .4));
    padding: 11px 14px;
    color: var(--green) !important;
    display: flex;
@@ -184,7 +184,7 @@ button {
 .availability {
    font-size: 9px;
    letter-spacing: 1.3px;
-   color: #a0b1a6;
+   color: var(--portfolio-muted, #a0b1a6);
    display: flex;
    align-items: center;
    gap: 9px
@@ -218,7 +218,7 @@ button {
    margin: 58px 0 18px;
    font-size: 10px;
    letter-spacing: 2px;
-   color: #92a197
+   color: var(--portfolio-muted, #92a197)
 }
 
 .hero-kicker span {
@@ -232,7 +232,7 @@ button {
    letter-spacing: -6px;
    font-weight: 600;
    margin: 0;
-   color: #e8f0ea
+   color: var(--portfolio-text, #e8f0ea)
 }
 
 .hero h1 em,
@@ -249,7 +249,7 @@ button {
 .hero-description {
    font-size: 14px;
    line-height: 1.9;
-   color: #93a198;
+   color: var(--portfolio-muted, #93a198);
    max-width: 440px;
    margin: 28px 0 29px
 }
@@ -265,7 +265,7 @@ button {
    align-items: center;
    gap: 12px;
    background: var(--green);
-   color: #08110b;
+   color: var(--portfolio-on-accent, #08110b);
    padding: 15px 19px;
    font: 500 11px var(--mono);
    transition: transform .25s, background .25s;
@@ -274,7 +274,7 @@ button {
 
 .button-primary:hover {
    transform: translateY(-3px);
-   background: #a0ffc0
+   background: var(--portfolio-accent, #a0ffc0)
 }
 
 .button-quiet {
@@ -282,7 +282,7 @@ button {
    align-items: center;
    gap: 10px;
    font: 11px var(--mono);
-   color: #9aa89f;
+   color: var(--portfolio-muted, #9aa89f);
    transition: color .2s
 }
 
@@ -297,7 +297,7 @@ button {
    margin-top: 85px;
    font-size: 8px;
    letter-spacing: 1px;
-   color: #69776e
+   color: var(--portfolio-muted, #69776e)
 }
 
 .hero-meta b {
@@ -309,7 +309,7 @@ button {
    display: inline-block;
    width: 40px;
    height: 1px;
-   background: #46544b;
+   background: var(--portfolio-border-solid, #46544b);
    vertical-align: middle;
    margin-left: 8px
 }
@@ -322,7 +322,7 @@ button {
 .visual-label {
    display: flex;
    justify-content: space-between;
-   color: #66756b;
+   color: var(--portfolio-muted, #66756b);
    font-size: 8px;
    letter-spacing: 1.5px;
    margin: 0 5px 13px
@@ -331,9 +331,9 @@ button {
 .terminal-window {
    position: relative;
    z-index: 2;
-   background: rgba(10, 16, 12, .94);
-   border: 1px solid rgba(196, 161, 255, .25);
-   box-shadow: 0 24px 90px #0009, 0 0 50px #2c9a5420;
+   background: var(--portfolio-panel, rgba(10, 16, 12, .94));
+   border: 1px solid var(--portfolio-tint-25, rgba(196, 161, 255, .25));
+   box-shadow: 0 24px 90px #0009, 0 0 50px var(--portfolio-tint-13, #2c9a5420);
    transform: perspective(1000px) rotateY(-4deg) rotateX(2deg);
    transition: transform .5s
 }
@@ -349,7 +349,7 @@ button {
    align-items: center;
    justify-content: space-between;
    padding: 0 15px;
-   color: #829188;
+   color: var(--portfolio-muted, #829188);
    font-size: 9px
 }
 
@@ -368,7 +368,7 @@ button {
    width: 7px;
    height: 7px;
    border-radius: 50%;
-   background: #405448
+   background: var(--portfolio-border-solid, #405448)
 }
 
 .traffic i:first-child {
@@ -405,7 +405,7 @@ button {
 
 .terminal-path {
    font-size: 10px;
-   color: #829188
+   color: var(--portfolio-muted, #829188)
 }
 
 .terminal-path span {
@@ -423,11 +423,11 @@ button {
 }
 
 .log.ok {
-   color: #91d9a6
+   color: var(--portfolio-success, #91d9a6)
 }
 
 .log.muted {
-   color: #6f8175
+   color: var(--portfolio-muted, #6f8175)
 }
 
 .log.bright {
@@ -457,7 +457,7 @@ button {
    justify-content: space-between;
    font-size: 7px;
    letter-spacing: .8px;
-   color: #627168
+   color: var(--portfolio-muted, #627168)
 }
 
 .terminal-footer span:before {
@@ -468,7 +468,7 @@ button {
 
 .orbit {
    position: absolute;
-   border: 1px solid rgba(196, 161, 255, .1);
+   border: 1px solid var(--portfolio-tint-1, rgba(196, 161, 255, .1));
    border-radius: 50%;
    pointer-events: none
 }
@@ -491,7 +491,7 @@ button {
 
 .visual-caption {
    font-size: 8px;
-   color: #67756c;
+   color: var(--portfolio-muted, #67756c);
    text-align: right;
    margin-top: 21px
 }
@@ -508,13 +508,13 @@ button {
    justify-content: space-between;
    font: 8px var(--mono);
    letter-spacing: 1px;
-   color: #6f7c73
+   color: var(--portfolio-muted, #6f7c73)
 }
 
 .scroll-track {
    height: 1px;
    width: 70%;
-   background: #26352b;
+   background: var(--portfolio-border-solid, #26352b);
    position: relative
 }
 
@@ -553,7 +553,7 @@ button {
 .eyebrow {
    font-size: 9px;
    letter-spacing: 1.8px;
-   color: #829087;
+   color: var(--portfolio-muted, #829087);
    display: flex;
    align-items: center;
    gap: 9px
@@ -579,7 +579,7 @@ button {
 }
 
 .section-index span {
-   color: #65736a
+   color: var(--portfolio-muted, #65736a)
 }
 
 .about-grid {
@@ -592,7 +592,7 @@ button {
 .code-label {
    font-size: 9px;
    color: var(--green);
-   border: 1px solid rgba(196, 161, 255, .25);
+   border: 1px solid var(--portfolio-tint-25, rgba(196, 161, 255, .25));
    padding: 6px 9px;
    display: inline-block
 }
@@ -601,20 +601,20 @@ button {
    font-size: 27px;
    line-height: 1.55;
    letter-spacing: -1px;
-   color: #c4d0c7;
+   color: var(--portfolio-text, #c4d0c7);
    margin: 24px 0;
    max-width: 470px
 }
 
 .about-lead strong {
-   color: #f0f5f1;
+   color: var(--portfolio-text, #f0f5f1);
    font-weight: 600
 }
 
 .about-detail>p {
    font-size: 13px;
    line-height: 1.95;
-   color: #89978e;
+   color: var(--portfolio-muted, #89978e);
    margin: 0 0 17px
 }
 
@@ -636,13 +636,13 @@ button {
 .about-facts span {
    font: 8px var(--mono);
    letter-spacing: 1px;
-   color: #64736a
+   color: var(--portfolio-muted, #64736a)
 }
 
 .about-facts b {
    font-size: 11px;
    font-weight: 500;
-   color: #c6d3ca
+   color: var(--portfolio-text, #c6d3ca)
 }
 
 .stack-intro,
@@ -657,14 +657,14 @@ button {
 .projects-intro p,
 .architecture-intro {
    font-size: 13px;
-   color: #8a988f;
+   color: var(--portfolio-muted, #8a988f);
    line-height: 1.8
 }
 
 .mono-note {
    font-size: 8px;
    letter-spacing: 1px;
-   color: #64736a
+   color: var(--portfolio-muted, #64736a)
 }
 
 .stack-grid {
@@ -674,7 +674,7 @@ button {
 }
 
 .stack-card {
-   background: linear-gradient(145deg, #171022, #100d18);
+   background: linear-gradient(145deg, var(--portfolio-panel2, #171022), var(--portfolio-panel, #100d18));
    border: 1px solid var(--line);
    padding: 20px;
    min-height: 190px;
@@ -682,7 +682,7 @@ button {
 }
 
 .stack-card:hover {
-   border-color: #7954bd;
+   border-color: var(--portfolio-accent, #7954bd);
    transform: translateY(-4px)
 }
 
@@ -691,13 +691,13 @@ button {
    justify-content: space-between;
    font-size: 8px;
    letter-spacing: 1.2px;
-   color: #829087;
+   color: var(--portfolio-muted, #829087);
    padding-bottom: 17px;
    border-bottom: 1px solid var(--line)
 }
 
 .stack-count {
-   color: #625274
+   color: var(--portfolio-muted, #625274)
 }
 
 .stack-items {
@@ -711,10 +711,10 @@ button {
    display: flex;
    align-items: center;
    gap: 6px;
-   border: 1px solid rgba(185, 166, 215, .13);
+   border: 1px solid var(--portfolio-tint-13, rgba(185, 166, 215, .13));
    padding: 7px 8px;
    font: 9px var(--mono);
-   color: #b6c4ba
+   color: var(--portfolio-muted, #b6c4ba)
 }
 
 .stack-chip i {
@@ -742,7 +742,7 @@ button {
 }
 
 .project-card:hover {
-   background: linear-gradient(90deg, rgba(196, 161, 255, .045), transparent);
+   background: linear-gradient(90deg, var(--portfolio-tint-045, rgba(196, 161, 255, .045)), transparent);
    padding-left: 17px;
    padding-right: 17px
 }
@@ -750,11 +750,11 @@ button {
 .project-icon {
    width: 43px;
    height: 43px;
-   border: 1px solid rgba(196, 161, 255, .25);
+   border: 1px solid var(--portfolio-tint-25, rgba(196, 161, 255, .25));
    display: grid;
    place-items: center;
    color: var(--green);
-   background: #171022
+   background: var(--portfolio-panel2, #171022)
 }
 
 .project-meta {
@@ -763,7 +763,7 @@ button {
    align-items: center;
    font-size: 8px;
    letter-spacing: 1px;
-   color: #718077
+   color: var(--portfolio-muted, #718077)
 }
 
 .project-status {
@@ -785,13 +785,13 @@ button {
    font-weight: 600;
    letter-spacing: -.7px;
    margin: 12px 0 8px;
-   color: #e0e9e2
+   color: var(--portfolio-text, #e0e9e2)
 }
 
 .project-main p {
    font-size: 12px;
    line-height: 1.8;
-   color: #87958c;
+   color: var(--portfolio-muted, #87958c);
    max-width: 680px;
    margin: 0
 }
@@ -805,7 +805,7 @@ button {
 
 .tag-list span {
    font-size: 8px;
-   color: #9aaa9f;
+   color: var(--portfolio-muted, #9aaa9f);
    border: 1px solid var(--line);
    padding: 6px 8px
 }
@@ -818,7 +818,7 @@ button {
    border: 1px solid var(--line);
    display: grid;
    place-items: center;
-   color: #8b9a90;
+   color: var(--portfolio-muted, #8b9a90);
    transition: all .2s
 }
 
@@ -827,7 +827,7 @@ button {
 }
 
 .project-link:hover {
-   color: #08110b;
+   color: var(--portfolio-on-accent, #08110b);
    background: var(--green);
    border-color: var(--green);
    transform: translate(2px, -2px)
@@ -842,7 +842,7 @@ button {
    font-size: 9px;
    letter-spacing: 1px;
    color: var(--green);
-   border-bottom: 1px solid rgba(196, 161, 255, .3);
+   border-bottom: 1px solid var(--portfolio-tint-3, rgba(196, 161, 255, .3));
    padding-bottom: 9px
 }
 
@@ -852,7 +852,7 @@ button {
 }
 
 .flow-panel {
-   background: #100d18;
+   background: var(--portfolio-panel, #100d18);
    border: 1px solid var(--line);
    padding: 23px 25px
 }
@@ -860,7 +860,7 @@ button {
 .flow-top {
    display: flex;
    justify-content: space-between;
-   color: #839187;
+   color: var(--portfolio-muted, #839187);
    font-size: 8px;
    letter-spacing: 1px;
    padding-bottom: 20px;
@@ -913,18 +913,18 @@ button {
 .flow-node b {
    font-size: 8px;
    letter-spacing: .7px;
-   color: #c8d5cc
+   color: var(--portfolio-text, #c8d5cc)
 }
 
 .flow-node span {
    font-size: 7px;
-   color: #718077
+   color: var(--portfolio-muted, #718077)
 }
 
 .flow-arrow {
    height: 1px;
    flex: 0 0 25px;
-   background: #55406f;
+   background: var(--portfolio-border-solid, #55406f);
    position: relative;
    margin: 0 7px
 }
@@ -966,7 +966,7 @@ button {
    gap: 13px;
    font-size: 8px;
    letter-spacing: 1px;
-   color: #8b9a90
+   color: var(--portfolio-muted, #8b9a90)
 }
 
 .flow-response span:first-child {
@@ -975,7 +975,7 @@ button {
 
 .response-ms {
    margin-left: auto;
-   color: #5e7064 !important
+   color: var(--portfolio-muted, #5e7064) !important
 }
 
 .principles {
@@ -1006,7 +1006,7 @@ button {
 
 .principles span {
    font-size: 10px;
-   color: #7e8d83
+   color: var(--portfolio-muted, #7e8d83)
 }
 
 .contact {
@@ -1017,7 +1017,7 @@ button {
 .contact-terminal {
    font-size: 10px;
    letter-spacing: .4px;
-   color: #738279;
+   color: var(--portfolio-muted, #738279);
    margin-bottom: 25px
 }
 
@@ -1026,7 +1026,7 @@ button {
 }
 
 .contact-command {
-   color: #c3d0c7
+   color: var(--portfolio-text, #c3d0c7)
 }
 
 .contact h2 {
@@ -1048,7 +1048,7 @@ button {
    border: 0;
    border-bottom: 1px solid var(--line);
    padding: 12px 0;
-   color: #85948a;
+   color: var(--portfolio-muted, #85948a);
    font-size: 8px;
    letter-spacing: 1px;
    cursor: default
@@ -1065,7 +1065,7 @@ button {
    padding-top: 17px;
    display: flex;
    justify-content: space-between;
-   color: #66746b;
+   color: var(--portfolio-muted, #66746b);
    font-size: 8px;
    letter-spacing: 1px
 }
@@ -1083,7 +1083,7 @@ button {
 .footer>span {
    font-size: 8px;
    letter-spacing: 1px;
-   color: #637168
+   color: var(--portfolio-muted, #637168)
 }
 
 .socials {
@@ -1092,7 +1092,7 @@ button {
 }
 
 .socials a {
-   color: #7f8e84;
+   color: var(--portfolio-muted, #7f8e84);
    transition: color .2s
 }
 
@@ -1173,7 +1173,7 @@ button {
       left: -19px;
       right: -19px;
       padding: 22px 20px 25px;
-      background: #100d18;
+      background: var(--portfolio-panel, #100d18);
       border-bottom: 1px solid var(--line);
       flex-direction: column;
       align-items: stretch;
@@ -1428,7 +1428,7 @@ button {
    min-height: 118px;
    overflow-y: auto;
    scrollbar-width: thin;
-   scrollbar-color: #73539d transparent
+   scrollbar-color: var(--portfolio-accent, #73539d) transparent
 }
 
 .terminal-history .log {
@@ -1438,15 +1438,15 @@ button {
 }
 
 .terminal-history .system {
-   color: #a58bc9
+   color: var(--portfolio-accent, #a58bc9)
 }
 
 .terminal-history .input {
-   color: #e0d0ff
+   color: var(--portfolio-text, #e0d0ff)
 }
 
 .terminal-history .output {
-   color: #b6a8c8
+   color: var(--portfolio-muted, #b6a8c8)
 }
 
 .terminal-command {
@@ -1470,13 +1470,13 @@ button {
    background: transparent;
    border: 0;
    outline: 0;
-   color: #eee4ff;
+   color: var(--portfolio-text, #eee4ff);
    font: inherit;
    caret-color: var(--green)
 }
 
 .terminal-command input::placeholder {
-   color: #665a75
+   color: var(--portfolio-muted, #665a75)
 }
 
 .terminal-command button {
@@ -1484,15 +1484,15 @@ button {
    place-items: center;
    width: 25px;
    height: 25px;
-   border: 1px solid rgba(196, 161, 255, .3);
-   background: rgba(196, 161, 255, .08);
+   border: 1px solid var(--portfolio-tint-3, rgba(196, 161, 255, .3));
+   background: var(--portfolio-tint-08, rgba(196, 161, 255, .08));
    color: var(--green);
    cursor: default
 }
 
 .terminal-command button:hover {
    background: var(--green);
-   color: #100d18
+   color: var(--portfolio-on-accent, #100d18)
 }
 
 .terminal-hints {
@@ -1500,11 +1500,11 @@ button {
    gap: 14px;
    margin-top: 10px;
    font: 8px var(--mono);
-   color: #756887
+   color: var(--portfolio-muted, #756887)
 }
 
 .terminal-hints span:not(:first-child) {
-   color: #b69adf
+   color: var(--portfolio-accent, #b69adf)
 }
 
 @media(max-width:650px) {
@@ -1522,16 +1522,16 @@ button {
    }
 }
 
-/* Motion layer */
+/* Motion layer: restrained terminal-inspired transitions */
 :root {
-   --accent: #c4a1ff;
-   --accent-bright: #a879ff;
-   --accent-soft: rgba(196, 161, 255, .16)
+   --accent: var(--portfolio-accent, #c4a1ff);
+   --accent-bright: var(--portfolio-accent, #a879ff);
+   --accent-soft: var(--portfolio-tint-16, rgba(196, 161, 255, .16))
 }
 
 ::selection {
-   background: rgba(169, 124, 255, .35);
-   color: #fff
+   background: var(--portfolio-tint-35, rgba(169, 124, 255, .35));
+   color: var(--portfolio-text, #fff)
 }
 
 .hero-copy>* {
@@ -1601,7 +1601,7 @@ button {
 .hero h1 em,
 .section-head h2 em,
 .contact h2 em {
-   text-shadow: 0 0 34px rgba(166, 119, 255, .18)
+   text-shadow: 0 0 34px var(--portfolio-tint-18, rgba(166, 119, 255, .18))
 }
 
 .terminal-window {
@@ -1649,15 +1649,16 @@ button {
    }
 }
 
+/* Portfolio fusion — editor-style type and navigation from the original site. */
 :root {
-   --bg: #0b0912;
-   --panel: #151020;
-   --panel2: #1a1428;
-   --line: rgba(185, 166, 215, .19);
-   --muted: #a19aad;
-   --text: #e5e0ec;
+   --bg: var(--portfolio-bg, #0b0912);
+   --panel: var(--portfolio-panel2, #151020);
+   --panel2: var(--portfolio-panel2, #1a1428);
+   --line: var(--portfolio-tint-19, rgba(185, 166, 215, .19));
+   --muted: var(--portfolio-muted, #a19aad);
+   --text: var(--portfolio-text, #e5e0ec);
    --mono: 'JetBrains Mono', 'DM Mono', monospace;
-   scrollbar-color: #7757b5 #100d18;
+   scrollbar-color: var(--portfolio-accent, #7757b5) var(--portfolio-panel, #100d18);
    scrollbar-width: thin
 }
 
@@ -1667,7 +1668,7 @@ body {
 }
 
 :focus-visible {
-   outline: 2px solid #c4a1ff;
+   outline: 2px solid var(--portfolio-accent, #c4a1ff);
    outline-offset: 4px
 }
 
@@ -1684,7 +1685,7 @@ body {
 
 .terminal-history .ascii,
 .ascii-about {
-   color: #c4a1ff;
+   color: var(--portfolio-accent, #c4a1ff);
    font-family: var(--mono);
    white-space: pre;
    line-height: 1.55;
@@ -1695,12 +1696,12 @@ body {
 
 .ascii-about {
    margin: 18px 0;
-   color: #a782e3
+   color: var(--portfolio-accent, #a782e3)
 }
 
 .terminal-hints button {
    background: transparent;
-   color: #c4a1ff;
+   color: var(--portfolio-accent, #c4a1ff);
    border: 1px solid var(--line);
    font: inherit;
    padding: 5px 7px;
@@ -1709,8 +1710,8 @@ body {
 }
 
 .terminal-hints button:hover {
-   background: #2b2040;
-   border-color: #c4a1ff
+   background: var(--portfolio-panel2, #2b2040);
+   border-color: var(--portfolio-accent, #c4a1ff)
 }
 
 .terminal-hints {
@@ -1739,7 +1740,7 @@ body {
    align-items: center;
    gap: 8px;
    justify-content: flex-end;
-   color: #9e86c2;
+   color: var(--portfolio-accent, #9e86c2);
    font: 9px var(--mono);
    min-height: 20px
 }
@@ -1752,7 +1753,7 @@ body {
 .section-navigator a i {
    width: 7px;
    height: 7px;
-   border: 1px solid #a68aca;
+   border: 1px solid var(--portfolio-accent, #a68aca);
    border-radius: 50%;
    transition: background .25s, transform .25s
 }
@@ -1764,9 +1765,9 @@ body {
 }
 
 .section-navigator a[aria-current] i {
-   background: #c4a1ff;
+   background: var(--portfolio-accent, #c4a1ff);
    transform: scale(1.35);
-   box-shadow: 0 0 10px #a879ff
+   box-shadow: 0 0 10px var(--portfolio-accent, #a879ff)
 }
 
 .terminal-window {
@@ -1845,7 +1846,7 @@ body {
    }
 }
 
-/* An ASCII signal */
+/* An ASCII signal gradually resolves when the section comes into view. */
 .ascii-about {
    animation: ascii-resolve 1.4s steps(12, end) both;
    animation-timeline: view();
@@ -1876,6 +1877,7 @@ body {
    }
 }
 
+/* Original portfolio identity: OCR One, white Kursor type 3, centered greeting. */
 :root {
    --mono: 'OCROneWebRegular', 'JetBrains Mono', monospace;
    font-family: var(--mono)
@@ -1917,7 +1919,7 @@ body {
    font: 400 clamp(38px, 9vw, 110px)/1.2 var(--mono);
    letter-spacing: -.04em;
    margin: 0;
-   color: #fafafa;
+   color: var(--portfolio-text, #fafafa);
    text-transform: uppercase;
    max-width: 100%;
    overflow-wrap: anywhere;
@@ -1947,7 +1949,7 @@ body {
    flex-direction: column;
    align-items: center;
    gap: 8px;
-   color: #ddd5ed;
+   color: var(--portfolio-text, #ddd5ed);
    font: 12px var(--mono);
    text-align: center;
    white-space: nowrap;
@@ -1991,18 +1993,18 @@ body {
    min-height: 24px;
    padding: 4px;
    gap: 9px;
-   color: #fafafa
+   color: var(--portfolio-text, #fafafa)
 }
 
 .section-navigator a i {
    width: 12px;
    height: 12px;
-   border-color: #fafafa;
+   border-color: var(--portfolio-text, #fafafa);
    flex-shrink: 0
 }
 
 .section-navigator a[aria-current] i {
-   background: #fafafa;
+   background: var(--portfolio-text, #fafafa);
    box-shadow: none;
    transform: none
 }
@@ -2151,6 +2153,8 @@ textarea {
    }
 }
 
+/* Full-screen slide deck, inspired by the original portfolio. Native snapping
+   supports mouse wheels, trackpads and touch without trapping scrolling. */
 html,
 body,
 #root,
@@ -2186,7 +2190,7 @@ html {
    scroll-padding: 0;
    overscroll-behavior-y: contain;
    scrollbar-width: thin;
-   scrollbar-color: #73539d transparent;
+   scrollbar-color: var(--portfolio-accent, #73539d) transparent;
    position: relative
 }
 
@@ -2200,7 +2204,7 @@ html {
    overflow-y: auto;
    overflow-x: hidden;
    scrollbar-width: thin;
-   scrollbar-color: #73539d transparent;
+   scrollbar-color: var(--portfolio-accent, #73539d) transparent;
    flex-shrink: 0;
    box-sizing: border-box
 }
@@ -2220,7 +2224,7 @@ html {
 }
 
 .slide-deck>.hero {
-   width: min(1370px, calc(100% - 112px));
+   width: min(1360px, calc(100% - 112px));
    display: grid;
    grid-template-columns: minmax(0, .66fr) minmax(0, 1.34fr);
    align-content: safe center;
@@ -2356,7 +2360,7 @@ html {
 
 .project-card:hover {
    padding: 16px;
-   border-color: #7954bd
+   border-color: var(--portfolio-accent, #7954bd)
 }
 
 .project-main h3 {
@@ -2616,6 +2620,7 @@ html {
    }
 }
 
+/* Seasonal effects stay behind the slide deck and never capture input. */
 .seasonal-canvas,
 .seasonal-easter {
    position: fixed;
@@ -2673,7 +2678,7 @@ html {
 }
 
 .contact-link small {
-   color: #b4a1c8;
+   color: var(--portfolio-muted, #b4a1c8);
    font-size: 10px;
    margin-top: 5px;
    overflow-wrap: anywhere
@@ -2745,6 +2750,7 @@ html {
    }
 }
 
+/* Hide slide scrollbars only; keep wheel, touch, keyboard and CLI history scrolling. */
 .slide-deck,
 .slide-deck>section {
    scrollbar-width: none;
@@ -2759,6 +2765,7 @@ html {
    height: 0
 }
 
+/* The top navigation is a site-level page menu, not a second slide navigator. */
 .nav-links a[aria-current="page"] {
    color: var(--green)
 }
@@ -2806,6 +2813,7 @@ html {
    }
 }
 
+/* Shared shell-style section captions. These are decorative, not executable. */
 .shell-prompt {
    font-family: var(--mono);
    font-size: clamp(10px, 1.05vw, 13px);
@@ -2821,7 +2829,7 @@ html {
 }
 
 .shell-prompt .contact-command {
-   color: #e5e0ec
+   color: var(--portfolio-text, #e5e0ec)
 }
 
 .hero-kicker.shell-prompt {
@@ -2846,6 +2854,7 @@ html {
    }
 }
 
+/* Original portfolio Canvas rain: no vertical writing, gradient mask or CSS animation. */
 canvas.matrix {
    position: fixed;
    inset: 0;
@@ -2862,6 +2871,7 @@ canvas.matrix {
    }
 }
 
+/* Projects: paginated card deck; horizontal controls never change the slide. */
 .project-carousel {
    width: 100%;
    min-width: 0;
@@ -2883,7 +2893,7 @@ canvas.matrix {
    flex-wrap: wrap;
    font: 10px/1.5 var(--mono);
    letter-spacing: .04em;
-   color: #b4a1c8
+   color: var(--portfolio-muted, #b4a1c8)
 }
 
 .project-page-number {
@@ -2914,7 +2924,7 @@ canvas.matrix {
 .project-arrow:not(:disabled):hover {
    background: var(--green);
    border-color: var(--green);
-   color: var(--bg)
+   color: var(--portfolio-on-accent, var(--bg))
 }
 
 .project-arrow:not(:disabled):active {
@@ -2997,6 +3007,7 @@ canvas.matrix {
 }
 
 
+/* Fusion V10: full-bleed page navigation and a complete numbered slide deck. */
 .site-shell>.nav {
    left: 0;
    right: 0;
@@ -3017,7 +3028,7 @@ canvas.matrix {
 }
 
 .section-index span {
-   color: #b4a1c8
+   color: var(--portfolio-muted, #b4a1c8)
 }
 
 .section-head {
@@ -3036,6 +3047,7 @@ canvas.matrix {
    letter-spacing: normal
 }
 
+/* Contact centers its compact full-width content above the bottom footer. */
 .slide-deck>.contact {
    justify-content: flex-start;
    padding-bottom: 0
@@ -3070,7 +3082,7 @@ canvas.matrix {
 .contact-description {
    font-size: 13px;
    line-height: 1.65;
-   color: #b4a1c8;
+   color: var(--portfolio-muted, #b4a1c8);
    margin: 14px 0 16px;
    flex-shrink: 0
 }
@@ -3151,6 +3163,8 @@ canvas.matrix {
    }
 }
 
+/* Keep the same pointer on clickable controls. Do not let native hand
+   cursors show through the custom desktop cursor; editable text keeps its I-beam. */
 html body :is(a, button, [role="button"], [role="link"], label, summary, select, input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"]) {
    cursor: default !important;
 }
@@ -3168,6 +3182,7 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 }
 
 
+/* V23: slightly larger reading sizes and the Tulip brand interaction. */
 .brand {
    font-family: var(--mono);
    font-size: 14px;
@@ -3189,7 +3204,7 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 .brand:hover .brand-mark,
 .brand:focus-visible .brand-mark {
    background: var(--accent);
-   color: var(--bg)
+   color: var(--portfolio-on-accent, var(--bg))
 }
 
 .brand:focus-visible {
@@ -3363,26 +3378,48 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
    }
 }
 
+/* V24: reveal wrappers retain the original compact contact grid and hover motion. */
 .contact-reveal {
    display: grid;
    min-width: 0
 }
 
+/* Terminal Snake — the hidden shell preserves the exact normal CLI footprint. */
+.terminal-surface {
+   position: relative;
+   min-width: 0;
+   display: flow-root
+}
 
-/* Terminal Snake game */
+.terminal-shell[aria-hidden="true"] {
+   visibility: hidden;
+   pointer-events: none
+}
+
+.terminal-surface>.snake-game {
+   position: absolute;
+   inset: 0;
+   overflow-y: auto;
+   overscroll-behavior: contain
+}
+
+.snake-game>:not(.snake-board) {
+   flex-shrink: 0
+}
+
 .snake-game {
    display: flex;
    flex-direction: column;
    gap: 12px;
    min-width: 0;
    font: clamp(11px, 1vw, 14px)/1.45 var(--mono);
-   color: #e5e0ec;
+   color: var(--portfolio-text, #e5e0ec);
    outline: none
 }
 
 .snake-game:focus-visible {
-   outline: 1px solid #c4a1ff;
-   outline-offset: 2px;
+   outline: 1px solid var(--portfolio-accent, #c4a1ff);
+   outline-offset: 2px
 }
 
 .snake-command {
@@ -3391,7 +3428,7 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 }
 
 .snake-command span {
-   color: #e5e0ec
+   color: var(--portfolio-text, #e5e0ec)
 }
 
 .snake-meta {
@@ -3400,7 +3437,7 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
    align-items: center;
    gap: 8px;
    flex-wrap: wrap;
-   color: #c4a1ff;
+   color: var(--portfolio-accent, #c4a1ff);
    font-variant-numeric: tabular-nums
 }
 
@@ -3413,10 +3450,10 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
    box-sizing: border-box;
    padding: 8px;
    border: 1px solid var(--line);
-   background: #0b0912;
+   background: var(--portfolio-bg, #0b0912);
    min-height: 110px;
    font: 700 clamp(10px, 1.5vw, 19px)/1 monospace;
-   user-select: none;
+   user-select: none
 }
 
 .snake-row {
@@ -3427,28 +3464,28 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 }
 
 .snake-head {
-   color: #f1ddff
+   color: var(--portfolio-text, #f1ddff)
 }
 
 .snake-body {
-   color: #b89aff
+   color: var(--portfolio-accent, #b89aff)
 }
 
 .snake-food {
-   color: #e6be77
+   color: var(--portfolio-food, #e6be77)
 }
 
 .snake-empty {
-   color: #504660
+   color: var(--portfolio-faint, #504660)
 }
 
 .snake-status {
    min-height: 1.45em;
-   color: #c4a1ff
+   color: var(--portfolio-accent, #c4a1ff)
 }
 
 .snake-status.snake-error {
-   color: #f299ad
+   color: var(--portfolio-error, #f299ad)
 }
 
 .snake-actions,
@@ -3461,13 +3498,13 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 
 .snake-actions span {
    font-size: .86em;
-   color: #b6a8c8
+   color: var(--portfolio-muted, #b6a8c8)
 }
 
 .snake-game button {
    font: inherit;
    background: transparent;
-   color: #e5e0ec;
+   color: var(--portfolio-text, #e5e0ec);
    border: 1px solid var(--line);
    padding: 8px 12px;
    min-height: 36px;
@@ -3478,7 +3515,7 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 .snake-game button:not(:disabled):hover,
 .snake-game button:focus-visible {
    background: var(--green);
-   color: #100d18;
+   color: var(--portfolio-on-accent, #100d18);
    border-color: var(--green)
 }
 
@@ -3491,55 +3528,28 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
    min-height: 44px
 }
 
-.terminal-surface {
-    position: relative;
-    min-width: 0;
-    display: flow-root;
-}
-
-.terminal-shell {
-    display: flow-root;
-}
-
-.terminal-shell[aria-hidden="true"] {
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.terminal-surface > .snake-game {
-    position: absolute;
-    inset: 0;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-.snake-game > :not(.snake-board) {
-    flex-shrink: 0;
-}
-
 @media (hover:hover) and (pointer:fine) {
    .snake-dpad {
       display: none
    }
 }
 
-@media (max-width: 650px) {
+@media(max-width:650px) {
    .snake-game {
-      gap: 9px;
+      gap: 9px
    }
 
    .snake-board {
-      min-height: 180px;
-      padding: 5px;
+      min-height: 110px;
+      padding: 5px
    }
 
    .snake-actions span {
-      flex-basis: 100%;
+      flex-basis: 100%
    }
 
    .snake-game button {
-      min-height: 36px;
+      min-height: 36px
    }
 }
 
@@ -3547,4 +3557,37 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
    .snake-game button {
       transition: none
    }
+}
+
+
+/* Terminal-controlled portfolio theme. No effect on the independent Tulip entry. */
+:root[data-portfolio-themed] {
+   --portfolio-tint-045: color-mix(in srgb, var(--portfolio-raw) 4.5%, transparent);
+   --portfolio-tint-07: color-mix(in srgb, var(--portfolio-raw) 7%, transparent);
+   --portfolio-tint-08: color-mix(in srgb, var(--portfolio-raw) 8%, transparent);
+   --portfolio-tint-1: color-mix(in srgb, var(--portfolio-raw) 10%, transparent);
+   --portfolio-tint-13: color-mix(in srgb, var(--portfolio-raw) 13%, transparent);
+   --portfolio-tint-14: color-mix(in srgb, var(--portfolio-raw) 14%, transparent);
+   --portfolio-tint-16: color-mix(in srgb, var(--portfolio-raw) 16%, transparent);
+   --portfolio-tint-18: color-mix(in srgb, var(--portfolio-raw) 18%, transparent);
+   --portfolio-tint-19: color-mix(in srgb, var(--portfolio-raw) 19%, transparent);
+   --portfolio-tint-25: color-mix(in srgb, var(--portfolio-raw) 25%, transparent);
+   --portfolio-tint-3: color-mix(in srgb, var(--portfolio-raw) 30%, transparent);
+   --portfolio-tint-35: color-mix(in srgb, var(--portfolio-raw) 35%, transparent);
+   --portfolio-tint-4: color-mix(in srgb, var(--portfolio-raw) 40%, transparent);
+   --portfolio-tint-5: color-mix(in srgb, var(--portfolio-raw) 50%, transparent);
+   --portfolio-border-solid: color-mix(in srgb, var(--portfolio-accent) 35%, var(--portfolio-bg));
+   --portfolio-faint: color-mix(in srgb, var(--portfolio-muted) 50%, var(--portfolio-bg));
+}
+
+:root[data-portfolio-mode="light"] canvas.matrix {
+   opacity: .25;
+}
+
+:root[data-portfolio-mode="light"] :is(.kursor, .kursorChild) {
+   filter: invert(1);
+}
+
+:root[data-portfolio-mode="light"] .terminal-window {
+   box-shadow: 0 24px 90px #29203620, 0 0 50px var(--portfolio-tint-13);
 }

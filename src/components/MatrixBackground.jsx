@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
-export default function MatrixBackground() {
+export default function MatrixBackground({ color, mode }) {
   const canvasRef = useRef(null);
   const reduced = useReducedMotion();
 
@@ -31,10 +31,11 @@ export default function MatrixBackground() {
   
     window.addEventListener('resize', handleResize);
 
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--portfolio-bg').trim();
     const interval = window.setInterval(() => {
-      ctx.fillStyle = 'rgba(0, 0, 0, .1)';
+      ctx.fillStyle = color && /^#[0-9a-f]{6}$/i.test(bg) ? `${bg}1a` : 'rgba(0, 0, 0, .1)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#8670f5';
+      ctx.fillStyle = color || '#8670f5';
       ctx.font = `${fontSize}px monospace`;
 
       for (let i = 0; i < drops.length; i++) {
@@ -54,7 +55,7 @@ export default function MatrixBackground() {
       window.clearInterval(interval);
       window.removeEventListener('resize', handleResize);
     };
-  }, [reduced]);
+  }, [reduced, color, mode]);
 
   if (reduced) 
     return null;
