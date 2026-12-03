@@ -38,7 +38,7 @@
             const j = Math.floor(Math.random() * (i + 1));
             [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
           }
-          ctx.fillStyle = '#0b0912';
+          ctx.fillStyle = getComputedStyle(loader).backgroundColor;
           ctx.fillRect(0, 0, cols, rows);
           canvas.hidden = false;
           loader.classList.add('is-revealing');
