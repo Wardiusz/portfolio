@@ -97,7 +97,7 @@ Open **Timetable → Image scanning**, choose the provider, paste your API key a
 
 ### Worker mode (optional)
 
-`worker/scan-worker.js` is a Cloudflare Worker that keeps API keys server-side and supports both providers.
+`worker/scan-worker.js` is a Cloudflare Worker that keeps API keys server-side and supports Claude, Gemini and OpenAI.
 Deploy it from the dashboard or with `worker/wrangler.toml`, then enter its URL and access code in
 **Timetable → Image scanning → Via your own service**.
 
@@ -105,12 +105,20 @@ Deploy it from the dashboard or with `worker/wrangler.toml`, then enter its URL 
 | ------------------------------ | --------- | ----------------------------------------------------------- |
 | `ANTHROPIC_API_KEY`            | secret    | Claude key (optional if you use Gemini)                     |
 | `GEMINI_API_KEY`               | secret    | Gemini key (optional if you use Claude)                     |
-| `ACCESS_CODE`                  | secret    | shared code the page sends; strongly recommended            |
+| `OPENAI_API_KEY`               | secret    | OpenAI API key (optional)                                  |
+| `MODEL_OPENAI`                 | variable  | optional vision/JSON-capable model (default `gpt-5.4-mini`) |
+| `ACCESS_CODE`                  | secret    | shared access code; required for OpenAI            |
 | `ALLOWED_ORIGIN`               | variable  | your site's origin, e.g. `https://user.github.io` (no path) |
 | `MODEL_CLAUDE`, `MODEL_GEMINI` | variables | optional model overrides                                    |
 
 Variables defined in `wrangler.toml` override those set in the dashboard on every deploy. The `worker/` folder is not
 needed for the site itself and can be deleted.
+
+### ChatGPT / OpenAI
+
+For automated OpenAI scanning, create an API key at https://platform.openai.com/api-keys and configure it as the Worker's `OPENAI_API_KEY` secret. OpenAI API billing is separate from ChatGPT subscriptions. Keep the key server-side; the OpenAI option selects Worker mode automatically. Set the Worker secret `ACCESS_CODE` to a strong private value. Redeploy the Worker, set its HTTPS URL and access code, choose **ChatGPT / OpenAI (Worker)** and save. Set `MODEL_OPENAI` on the Worker to override the default. Auto mode preserves the existing priority Claude → Gemini → OpenAI, based on configured secrets (not automatic retry between providers).
+
+For ChatGPT without an API key, open **Timetable → Export and import (JSON) · ChatGPT → ChatGPT — manual import**. Copy the supplied prompt, open the chat, attach the timetable image and paste the prompt. Copy the returned JSON back into Tulip and choose Import from field. Markdown JSON code fences are accepted. This is a manual workflow, not an automatic API integration.
 
 > AI scanning can misread a dense table. Always compare the result with the original timetable.
 
