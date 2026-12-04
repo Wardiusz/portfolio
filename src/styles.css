@@ -3591,3 +3591,11 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 :root[data-portfolio-mode="light"] .terminal-window {
    box-shadow: 0 24px 90px #29203620, 0 0 50px var(--portfolio-tint-13);
 }
+
+.about-detail p a {
+   transition: color .2s
+}
+
+.about-detail p a:hover {
+   color: var(--green)
+}

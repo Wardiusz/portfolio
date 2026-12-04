@@ -135,7 +135,7 @@ export default function App() {
     <div className="tulip-shell">
       <nav className="tulip-site-nav" aria-label={lang === 'pl' ? 'Nawigacja strony' : 'Site navigation'}>
         <a className="site-brand" href="/" aria-label={lang === 'pl' ? 'Wróć do portfolio' : 'Back to portfolio'}><span className="site-brand-mark">W.</span><span>wardiusz<span className="accent">.dev</span></span></a>
-        <a className="tulip-current-page" href="/tulip/" aria-current="page">Tulip</a>
+        <a className="tulip-current-page" href="/tulip/" aria-current="page">/tulip</a>
       </nav>
       <div className="w">
       <header className="tulip-header">
@@ -154,7 +154,7 @@ export default function App() {
       <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) scan(f); }} />
       {scanFailure && <div className="scan-failure"><span className="cli-code">[ ERROR ]</span><span>{scanFailure}</span><button disabled={!!job} onClick={pickFile}>{tr('scanAgain')}</button></div>}
       {(empty || job) ? (
-        <section className="empty empty-start"><div className="empty-terminal-bar"><span className="terminal-lights" aria-hidden="true"><i/><i/><i/></span><span>~/tulip — timetable</span><span className="terminal-ready">{job ? "● BUSY" : "● READY"}</span></div>
+        <section className="empty empty-start"><div className="empty-terminal-bar"><span className="terminal-lights" aria-hidden="true"><i/><i/><i/></span><span><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" x2="20" y1="19" y2="19"></line></svg> visitor@wardiusz: ~/tulip</span><span className="terminal-ready">{job ? "● BUSY" : "● READY"}</span></div>
           {job ? <ScanFeedback job={job} /> : <div className="empty-content"><div className="empty-ascii" aria-hidden="true">[ + ]</div><h2>{tr('emptyTitle')}</h2>
           <p>{tr('emptyText')}</p>
           <div className="empty-actions"><button className="on" disabled={!!job} onClick={pickFile}>{tr('pickImage')}</button><button disabled={!!job} onClick={() => setDlg({ i: -1 })}>{tr('addManual')}</button><button disabled={!!job} onClick={() => setDlg('plan')}>{tr('moreOpts')}</button></div></div>}</section>

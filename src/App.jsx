@@ -16,7 +16,7 @@ import { parseThemeCommand, normalizeCssColor, readTheme, storeTheme, applyTheme
 const EMAIL = "luqasward@protonmail.com";
 const LINKS = { github: "https://github.com/Wardiusz", linkedin: "https://www.linkedin.com/in/luqasward", discord: "https://discord.com/users/307942044855304193" };
 const SECTIONS = ["home", "terminal", "about", "stack", "projects", "contact"];
-const PAGES = [{ id: "tulip", label: "Tulip", href: "/tulip/" }];
+const PAGES = [{ id: "tulip", label: "/tulip", href: "/tulip/" }];
 const stack = [
   { group: "LANGUAGES", items: ["Java", "SQL", "C/C++", "C#", "Python", "JavaScript", "TypeScript"] },
   { group: "BACKEND", items: ["Spring Boot", "Spring Security", "Hibernate", "JPA", "REST API", ".NET"] },
@@ -125,8 +125,8 @@ function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
     }
     const responses={
       help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "snake — play ASCII Snake", "color --help — customize appearance", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
-      whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Aspiring backend developer based in Poland.", "Java · Spring Boot · APIs · databases", "I use Arch, btw."],
-      about:["Passionate programmer who wants to build useful, secure and enjoyable software.","Interested in music, games, cars and technology."],
+      whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Fullstack developer based in Poland.", "Java · C++ · Spring Boot · APIs · databases", "I use Arch, btw."],
+      about:["Passionate programmer who wants to build useful, secure and enjoyable software.", "Interested in music, games, cars and technology."],
       stack:stack.map(g=>`${g.group}: ${g.items.join(", ")}`),
       projects:projects.map(p=>`${p.name} — ${p.tags.join(", ")}`),
       education:["Polish-Japanese Academy of Information Technology — Computer Science, engineering studies", "Lodz University of Technology — master's studies (in progress)"],
@@ -431,8 +431,8 @@ export default function App() {
         <div className="hero-copy">
           <div className="availability"><span className="pulse"/> AVAILABLE FOR OPPORTUNITIES <span className="availability-line"/></div>
           <ShellPrompt className="hero-kicker" command="./init.sh"/>
-          <h1>Building the<br/><em>logic</em> behind<br/>the interface<span className="green-dot">.</span></h1>
-          <p className="hero-description">I turn complex problems into reliable backend systems. Focused on Java, Spring Boot, REST APIs and databases.</p>
+          <h1>Engineering<br/><em>solutions</em> beyond the interface<span className="green-dot">.</span></h1>
+          <p className="hero-description">Backend-focused. Full-stack minded. Designing and building reliable applications from the ground up.</p>
           <div className="hero-actions">
             <a className="button-primary" href="#projects">Explore projects <ArrowUpRight size={16}/></a>
             <a className="button-quiet" href="#about">Who am I? <ArrowDown size={15}/></a>
@@ -451,8 +451,8 @@ export default function App() {
       <section className="about section-wrap section-block" id="about">
         <SectionHead command="whoami" title={<>Behind the <em>requests.</em></>} section="about"/>
         <div className="about-grid">
-          <Reveal><div className="about-lead"><span className="code-label">about.md</span><pre className="ascii-about" aria-hidden="true">{ASCII}</pre><p>I’m Łukasz — an aspiring backend developer with a focus on building things that are <strong>structured, maintainable and useful.</strong></p></div></Reveal>
-          <Reveal delay={0.12}><div className="about-detail"><p>My main ecosystem is Java and Spring Boot. I enjoy understanding what happens behind an API endpoint: how data moves, how services communicate and how to keep an application predictable as it grows.</p><p>Computer Science engineering graduate from PJAIT and currently pursuing a master’s degree at Lodz University of Technology. I use Arch, btw.</p><div className="about-facts"><div><span>FOCUS</span><b>Backend engineering</b></div><div><span>BASED IN</span><b>Poland, EU</b></div><div><span>EDUCATION</span><b>Computer Science</b></div></div></div></Reveal>
+          <Reveal><div className="about-lead"><span className="code-label">about.md</span><pre className="ascii-about" aria-hidden="true">{ASCII}</pre><p>I’m Łukasz — an fullstack developer with a focus on building things that are <strong>structured, maintainable and useful.</strong></p></div></Reveal>
+          <Reveal delay={0.12}><div className="about-detail"><p>My main ecosystem is Java with Spring Boot and C++. I enjoy understanding what happens behind an API endpoint: how data moves, how services communicate and how to keep an application predictable as it grows.</p><p>Computer Science engineering graduate with cybersecurity specialization from <a href="https://pja.edu.pl/en/">PJAIT</a> and currently pursuing a master’s degree at <a href="https://p.lodz.pl/en">TUL</a>. I use Arch, btw.</p><div className="about-facts"><div><span>FOCUS</span><b>Fullstack developer</b></div><div><span>BASED IN</span><b>Poland, EU</b></div><div><span>EDUCATION</span><b>Computer Science</b></div></div></div></Reveal>
         </div>
       </section>
 
