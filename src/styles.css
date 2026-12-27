@@ -3182,7 +3182,6 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 }
 
 
-/* V23: slightly larger reading sizes and the Tulip brand interaction. */
 .brand {
    font-family: var(--mono);
    font-size: 14px;
@@ -3560,7 +3559,6 @@ html body :is(a, button, [role="button"], [role="link"], label, summary, select,
 }
 
 
-/* Terminal-controlled portfolio theme. No effect on the independent Tulip entry. */
 :root[data-portfolio-themed] {
    --portfolio-tint-045: color-mix(in srgb, var(--portfolio-raw) 4.5%, transparent);
    --portfolio-tint-07: color-mix(in srgb, var(--portfolio-raw) 7%, transparent);

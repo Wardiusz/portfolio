@@ -18,8 +18,8 @@ function SiteNav() {
   return <nav className="blog-nav" aria-label="Site navigation">
     <a className="blog-brand" href="/" aria-label="Back to portfolio"><span className="blog-mark">W.</span><span>wardiusz<span className="accent">.dev</span></span></a>
     <div className="blog-nav-links">
-      {import.meta.env.MODE !== 'portfolio-only' && <a href="/tulip/">Tulip</a>}
-      <a href="/blog/" aria-current="page">Blog</a>
+      {import.meta.env.MODE !== 'portfolio-only' && <a href="/tulip/">/tulip</a>}
+      <a href="/blog/" aria-current="page">/blog</a>
     </div>
   </nav>;
 }
