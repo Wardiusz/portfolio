@@ -1,6 +1,6 @@
 // A small height field attached to the footer, in CSS pixels. It keeps the
 // growing snowbank smooth and bounded without creating DOM nodes per flake.
-export const MAX_SNOW_DEPTH = 10;
+export const MAX_SNOW_DEPTH = 18;
 const SAMPLE_SPACING = 5;
 
 function sample(values, width, x) {
