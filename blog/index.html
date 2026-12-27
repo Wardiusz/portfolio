@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blog — wardiusz.dev</title>
+<meta name="description" content="Articles and development notes by Łukasz Wardecki.">
+<link rel="icon" type="image/png" href="%BASE_URL%assets/img/neco-arc-chaos.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/kursor@0.1.6/dist/kursor.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/kursor@0.1.6/dist/kursor.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches && typeof window.kursor === 'function') {
+    new window.kursor({ removeDefaultCursor: false, type: 3, color: '#FFFFFF' });
+    document.documentElement.classList.add('has-custom-cursor');
+  }
+});
+</script>
+<script src="%BASE_URL%assets/startup/loader-theme.js"></script>
+<script>
+if (new URLSearchParams(location.search).has('post')) {
+  document.documentElement.setAttribute('data-blog-direct-post', '');
+}
+</script>
+<style>html { background: var(--startup-bg, #0b0912); } html[data-blog-direct-post] #page-loader { display: none; }</style>
+<link rel="stylesheet" href="%BASE_URL%assets/startup/loader.css">
+</head>
+<body>
+<div id="page-loader" data-page="blog">
+      <div class="loader-content">
+        <div class="pixel-lane" aria-hidden="true">
+          <div class="pixel-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pixel-pac">
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path class="mouth-closed" fill="currentColor" d="M3 0H9V1H11V3H12V9H11V11H9V12H3V11H1V9H0V3H1V1H3Z" />
+              <path class="mouth-open" fill="currentColor" d="M3 0H9V1H11V3H12V4H10V5H8V6H6V7H8V8H10V9H12V10H11V11H9V12H3V11H1V9H0V3H1V1H3Z" />
+            </svg>
+          </div>
+        </div>
+        <p id="loader-label" class="loader-label" role="status" hidden></p>
+        <a id="loader-retry" href="" hidden>Reload page</a>
+        <noscript>Enable JavaScript to open the blog.</noscript>
+      </div>
+      <canvas id="pixel-reveal" aria-hidden="true" hidden></canvas>
+    </div>
+    <div id="root" inert></div>
+<script src="%BASE_URL%assets/startup/loader.js"></script>
+<script type="module" src="./src/main.jsx"></script>
+</body>
+</html>

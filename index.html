@@ -2,9 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Redirect old bookmarks and SPA-fallback requests to the actual Tulip document. -->
     <script>
       if (location.pathname === '/tulip' || (location.pathname === '/' && /^#\/tulip\/?$/.test(location.hash))) {
         location.replace('/tulip/' + location.search);
+      } else if (location.pathname === '/blog') {
+        location.replace('/blog/' + location.search);
       }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

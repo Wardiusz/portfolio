@@ -40,10 +40,10 @@ body {
 }
 
 .pixel-dots i {
-    display: block;
-    width: 6px;
-    height: 6px;
-    background: #ffffff;
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
 }
 
 .pixel-pac {
@@ -157,33 +157,17 @@ body {
   }
 }
 
+/* The startup overlay is above Kursor's DOM elements. Use the existing
+   native SVG pointer during loading and the pixel reveal, then let the
+   normal page cursor take over when #page-loader is removed. */
 @media (hover: hover) and (pointer: fine) {
 
   html body #page-loader,
   html body #page-loader * {
-    cursor: url('/tulip-assets/cursor.svg') 12 12,
-      default !important;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 769px) {
-
-  html:has(#page-loader) #page-loader {
-    z-index: 2147483646;
+    cursor: url('../../tulip-assets/cursor.svg') 12 12, default !important;
   }
 
-  html:has(#page-loader) :is(#kursorWrapper,
-    .kursor,
-    .kursorChild) {
-    z-index: 2147483647 !important;
-    pointer-events: none !important;
-  }
-
-  html.has-custom-cursor:has(.kursor) :is(#page-loader, #page-loader *) {
-    cursor: none !important;
-  }
-
-  html[data-portfolio-mode="light"]:has(#page-loader) :is(.kursor, .kursorChild) {
-    filter: invert(1);
+  html:has(#page-loader) :is(.kursor, .kursorChild) {
+    visibility: hidden !important;
   }
 }

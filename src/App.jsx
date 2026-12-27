@@ -16,7 +16,7 @@ import { parseThemeCommand, normalizeCssColor, readTheme, storeTheme, applyTheme
 const EMAIL = "luqasward@protonmail.com";
 const LINKS = { github: "https://github.com/Wardiusz", linkedin: "https://www.linkedin.com/in/luqasward", discord: "https://discord.com/users/307942044855304193" };
 const SECTIONS = ["home", "terminal", "about", "stack", "projects", "contact"];
-const PAGES = [{ id: "tulip", label: "/tulip", href: "/tulip/" }];
+const PAGES = [{ id: "tulip", label: "/tulip", href: "/tulip/" }, { id: "blog", label: "/blog", href: "/blog/" }];
 const stack = [
   { group: "LANGUAGES", items: ["Java", "SQL", "C/C++", "C#", "Python", "JavaScript", "TypeScript"] },
   { group: "BACKEND", items: ["Spring Boot", "Spring Security", "Hibernate", "JPA", "REST API", ".NET"] },
@@ -65,135 +65,62 @@ function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
   const restoreInput=useRef(false);
   const outputRef = useRef(null);
   const inputRef = useRef(null);
-  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake","color"];
-  
+  const commandNames = ["help","whoami","about","stack","projects","education","contact","github","linkedin","discord","neofetch","banner","ls","pwd","cd","clear","snake","portfolio-color"];
   useEffect(() => {
-    if (!pending.length)
-      return;
-
-    if (reduce) { 
-      setHistory(h =>[...h,...pending]);
-      setPending([]);
-      return;
-    }
-
-    const timer=setTimeout(() => {
-      setHistory(h => [...h,pending[0]]);
-      setPending(q => q.slice(1));
-    }, 65);
-
+    if (!pending.length) return;
+    if (reduce) { setHistory(h=>[...h,...pending]);setPending([]);return; }
+    const timer=setTimeout(()=>{setHistory(h=>[...h,pending[0]]);setPending(q=>q.slice(1));},65);
     return ()=>clearTimeout(timer);
-
   },[pending,reduce]);
-
-  useEffect(()=>{
-    const el = outputRef.current;
-    if(el)
-      el.scrollTop = el.scrollHeight;
-    }, [history]);
-
-  useEffect(()=>{
-    if (!playingSnake && restoreInput.current) { 
-      restoreInput.current = false;
-      inputRef.current?.focus({preventScroll:true});
-    }}, [playingSnake]);
-
+  useEffect(()=>{const el=outputRef.current;if(el)el.scrollTop=el.scrollHeight;},[history]);
+  useEffect(()=>{if(!playingSnake&&restoreInput.current){restoreInput.current=false;inputRef.current?.focus({preventScroll:true});}},[playingSnake]);
   function exitSnake(score){
-    restoreInput.current=true;
-
-    setPlayingSnake(false);
-    setHistory(h => [...h,{type:"system",text:`[ GAME ] Snake exited — score: ${score}. Back to shell.`}]);
+    restoreInput.current=true;setPlayingSnake(false);
+    setHistory(h=>[...h,{type:"system",text:`[ GAME ] Snake exited — score: ${score}. Back to shell.`}]);
   }
   function runCommand(raw){
-    const command = raw.trim(); 
-
-    if(!command)
-      return;
-
+    const command=raw.trim(); if(!command)return;
     const [name,...args]=command.toLowerCase().split(/\s+/);
-    setPast(p => [...p,command]);setPosition(past.length+1);setValue("");setDraft("");
-
-    if(name === "clear"){
-      setPending([]);
-      setHistory([]);
-      return;
-    }
-
-    if(name === "snake") {
-      setHistory(h => [...h,...pending,{type:"input",text:`visitor@wardiusz:~$ ${command}`}]);
+    setPast(p=>[...p,command]);setPosition(past.length+1);setValue("");setDraft("");
+    if(name==="clear"){setPending([]);setHistory([]);return;}
+    if(name==="snake"){
+      setHistory(h=>[...h,...pending,{type:"input",text:`visitor@wardiusz:~$ ${command}`}]);
       setPending([]);setPlayingSnake(true);return;
     }
     const responses={
-      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section> — navigation", "snake — play ASCII Snake", "color --help — customize appearance", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
-      whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Fullstack developer based in Poland.", "Java · C++ · Spring Boot · APIs · databases", "I use Arch, btw."],
-      about:["Passionate programmer who wants to build useful, secure and enjoyable software.", "Interested in music, games, cars and technology."],
+      help:["Available commands:","whoami / about — profile", "stack / projects — skills and repositories", "education / contact — details", "github / linkedin / discord — open links", "neofetch / banner — ASCII art", "ls / pwd / cd <section|page> — navigation", "snake — play ASCII Snake", "portfolio-color --help — customize appearance", "clear — reset screen", "↑ ↓ history · Tab autocomplete · Ctrl+L clear"],
+      whoami:["Łukasz Wardecki (Luke) — Wardiusz", "Aspiring backend developer based in Poland.", "Java · Spring Boot · APIs · databases", "I use Arch, btw."],
+      about:["Passionate programmer who wants to build useful, secure and enjoyable software.","Interested in music, games, cars and technology."],
       stack:stack.map(g=>`${g.group}: ${g.items.join(", ")}`),
       projects:projects.map(p=>`${p.name} — ${p.tags.join(", ")}`),
       education:["Polish-Japanese Academy of Information Technology — Computer Science, engineering studies", "Lodz University of Technology — master's studies (in progress)"],
       contact:[`Email: ${EMAIL}`,`LinkedIn: ${LINKS.linkedin}`,`GitHub: ${LINKS.github}`,`Discord: ${LINKS.discord}`],
       neofetch:[ASCII,"Developer OS: Arch Linux (btw)","Role: Backend Developer", "Stack: Java / Spring / PostgreSQL"],
-      banner:[ASCII],ls:[SECTIONS.join("  ")],pwd:["/home/visitor/portfolio"],
+      banner:[ASCII],ls:[[...SECTIONS, ...PAGES.map(p=>p.id)].join("  ")],pwd:["/home/visitor/portfolio"],
       github:["Opening GitHub..."],linkedin:["Opening LinkedIn..."],discord:["Opening Discord..."]
     };
-    let lines = Object.hasOwn(responses,name) ? responses[name] : [`command not found: ${name}. Type help.`];
-
-    if(name === "color") {
+    let lines=Object.hasOwn(responses,name)?responses[name]:[`command not found: ${name}. Type help.`];
+    if(name==="portfolio-color") {
       try {
         const result = parseThemeCommand(command, theme, normalizeCssColor);
-        if (result.action === "help") 
-          lines=THEME_HELP;
-        else if (result.action==="show") 
-          lines = [`Color: ${theme.color || "default purple"}`, `Mode: ${theme.mode} (${resolvedMode})`];
+        if(result.action==="help") lines=THEME_HELP;
+        else if(result.action==="show") lines=[`Color: ${theme.color || "default purple"}`, `Mode: ${theme.mode} (${resolvedMode})`];
         else {
           const saved=onThemeChange(result.theme);
-          lines = [`[ OK ] Color: ${result.theme.color || "default purple"}`, `Mode: ${result.theme.mode}`, ...(saved ? [] : ["Settings applied for this session; local storage unavailable."])];
+          lines=[`[ OK ] Color: ${result.theme.color || "default purple"}`, `Mode: ${result.theme.mode}`, ...(saved ? [] : ["Settings applied for this session; local storage unavailable."])];
         }
       } catch(error) {lines=[`[ ERROR ] ${error.message}`];}
     }
-    if (name === "cd") {
-      const target = (args[0]||"home").replace(/^\//,"");
-
-      if (SECTIONS.includes(target)) {
-        lines = [`Navigating to /${target}`];
-        document.getElementById(target)?.scrollIntoView({ behavior:reduce ? "auto" : "smooth", block:"start"}); 
-      } else 
-        lines=[`cd: no such section: ${target}`];
-    }
-
-    setHistory(h => [...h,...pending,{type:"input", text:`visitor@wardiusz:~$ ${command}`}]);
-    setPending(lines.map(text => ({type:text===ASCII?"ascii":"output",text})));
-
-    if (Object.hasOwn(LINKS,name))
-      window.open(LINKS[name],"_blank","noopener,noreferrer");
+    if(name==="cd") {const target=(args[0]||"home").replace(/^\/|\/$/g,"");const page=PAGES.find(p=>p.id===target);if(page){window.location.assign(page.href);return;}if(SECTIONS.includes(target)){lines=[`Navigating to /${target}`];document.getElementById(target)?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}else lines=[`cd: no such section: ${target}`];}
+    setHistory(h=>[...h,...pending,{type:"input",text:`visitor@wardiusz:~$ ${command}`}]);
+    setPending(lines.map(text=>({type:text===ASCII?"ascii":"output",text})));
+    if(Object.hasOwn(LINKS,name))window.open(LINKS[name],"_blank","noopener,noreferrer");
   }
   function onKey(e){
-    if (e.nativeEvent.isComposing)
-      return;
-    if (e.key==="ArrowUp"||e.key==="ArrowDown") {
-      e.preventDefault();
-      if (!past.length)
-        return;
-      if (position === past.length&&e.key === "ArrowUp")
-        setDraft(value);
-      const next = Math.max(0,Math.min(past.length,position + (e.key==="ArrowUp"?-1:1)));
-      setPosition(next);
-      setValue(next === past.length ? draft : past[next]);
-    }
-
-    if (e.key === "Tab" && value.trim()) {
-      const hits = commandNames.filter(c => c.startsWith(value.toLowerCase()));
-      if (hits.length === 1) {
-        e.preventDefault();
-        setValue(hits[0]);
-      }
-    }
-
-    if (e.ctrlKey&&e.key.toLowerCase() === "l") {
-      e.preventDefault();
-      setPending([]);
-      setHistory([]);
-      setValue("");
-    }
+    if(e.nativeEvent.isComposing)return;
+    if(e.key==="ArrowUp"||e.key==="ArrowDown") {e.preventDefault();if(!past.length)return;if(position===past.length&&e.key==="ArrowUp")setDraft(value);const next=Math.max(0,Math.min(past.length,position+(e.key==="ArrowUp"?-1:1)));setPosition(next);setValue(next===past.length?draft:past[next]);}
+    if(e.key==="Tab" && value.trim()){const hits=commandNames.filter(c=>c.startsWith(value.toLowerCase()));if(hits.length===1){e.preventDefault();setValue(hits[0]);}}
+    if(e.ctrlKey&&e.key.toLowerCase()==="l"){e.preventDefault();setPending([]);setHistory([]);setValue("");}
   }
   return <div className="terminal-window">
     <div className="terminal-top"><div className="traffic"><i/><i/><i/></div><span><Terminal size={12}/> visitor@wardiusz: ~/portfolio</span><span className="terminal-live"><b/> {playingSnake?"GAME":"INTERACTIVE"}</span></div>
@@ -212,47 +139,29 @@ function TerminalWindow({ theme, onThemeChange, resolvedMode }) {
 }
 
 function SectionNavigator(){
-  const [active,setActive]=useState("home");
-  const reduce=useReducedMotion();
-  useEffect(() => {
-    const deck = document.getElementById("slide-deck");
-
-    if (!deck)
-      return;
-
+  const [active,setActive]=useState("home");const reduce=useReducedMotion();
+  useEffect(()=>{
+    const deck=document.getElementById("slide-deck");
+    if(!deck)return;
     function update(){
-      const top = deck.getBoundingClientRect().top;
-      const closest = SECTIONS.reduce((best,id) => {
-        const distance = Math.abs(document.getElementById(id).getBoundingClientRect().top-top);
-
-        return distance<best.distance ? {id,distance} : best;
-      }, {id:"home",distance:Infinity});
-
+      const top=deck.getBoundingClientRect().top;
+      const closest=SECTIONS.reduce((best,id)=>{
+        const distance=Math.abs(document.getElementById(id).getBoundingClientRect().top-top);
+        return distance<best.distance?{id,distance}:best;
+      },{id:"home",distance:Infinity});
       setActive(closest.id);
     }
-    function key(e) {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.("input,textarea,button,a,[contenteditable=true]"))
-        return;
-
-      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.key))
-        return;
-
-      const current=SECTIONS.findIndex(id => id === active);
+    function key(e){
+      if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.("input,textarea,button,a,[contenteditable=true]"))return;
+      if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.key))return;
+      const current=SECTIONS.findIndex(id=>id===active);
       const step=["ArrowLeft","ArrowUp","PageUp"].includes(e.key)?-1:1;
-      const index = e.key === "Home" ? 0 : e.key === "End" ? SECTIONS.length-1:Math.max(0,Math.min(SECTIONS.length-1,current+step));
+      const index=e.key==="Home"?0:e.key==="End"?SECTIONS.length-1:Math.max(0,Math.min(SECTIONS.length-1,current+step));
       e.preventDefault();document.getElementById(SECTIONS[index])?.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
     }
-
-    deck.addEventListener("scroll",update,{passive:true});
-    window.addEventListener("keydown",key);
-    window.addEventListener("resize",update);update();
-
-    return()=>{
-      deck.removeEventListener("scroll",update);
-      window.removeEventListener("keydown",key);
-      window.removeEventListener("resize",update);
-    };
-  }, [active,reduce]);
+    deck.addEventListener("scroll",update,{passive:true});window.addEventListener("keydown",key);window.addEventListener("resize",update);update();
+    return()=>{deck.removeEventListener("scroll",update);window.removeEventListener("keydown",key);window.removeEventListener("resize",update);};
+  },[active,reduce]);
   return <nav className="section-navigator" aria-label="Slide navigation">{SECTIONS.map(id=><a key={id} href={`#${id}`} aria-label={id === "stack" ? "Technologies" : id} aria-current={active===id?"location":undefined}><i/><span>{id === "stack" ? "Technologies" : id.charAt(0).toUpperCase()+id.slice(1)}</span></a>)}</nav>;
 }
 
@@ -261,22 +170,15 @@ function TypingLine({ phrases }) {
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [text, setText] = useState("");
   const [deleting, setDeleting] = useState(false);
-
   useEffect(() => {
-    if (reduce) 
-      return;
-
+    if (reduce) return;
     const phrase = phrases[phraseIndex];
     const delay = !deleting && text === phrase ? 5000 : deleting ? 130 : 150;
     const timeout = window.setTimeout(() => {
-      if (!deleting && text === phrase) 
-        setDeleting(true);
-      else if (deleting && text === "") { 
-        setDeleting(false); 
-        setPhraseIndex((i) => (i + 1) % phrases.length);
-      } else setText(phrase.slice(0, text.length + (deleting ? -1 : 1)));
+      if (!deleting && text === phrase) setDeleting(true);
+      else if (deleting && text === "") { setDeleting(false); setPhraseIndex((i) => (i + 1) % phrases.length); }
+      else setText(phrase.slice(0, text.length + (deleting ? -1 : 1)));
     }, delay);
-
     return () => window.clearTimeout(timeout);
   }, [text, deleting, phraseIndex, reduce, phrases]);
   return <span className="typing-line" aria-label={reduce ? phrases[0] : phrases[phraseIndex]}>{reduce ? phrases[0] : text}<i aria-hidden="true"/></span>;
@@ -288,11 +190,8 @@ function ShellPrompt({ command, className = "" }) {
 
 function SlideIndex({ section, className = "" }) {
   const number = SECTIONS.indexOf(section);
-  const total = SECTIONS.length - 1;
-
-  if (number < 1) 
-    return null;
-
+  const total = SECTIONS.length - 1; // Home is an unnumbered welcome screen.
+  if (number < 1) return null;
   return <span className={`section-index ${className}`} aria-label={`Slide ${number} of ${total}`}>
     {String(number).padStart(2, "0")} <span>/ {String(total).padStart(2, "0")}</span>
   </span>;
@@ -300,19 +199,18 @@ function SlideIndex({ section, className = "" }) {
 
 function SectionHead({ command, title, section, reveal = false }) {
   const Head = reveal ? Reveal : "div";
-
   return <Head className="section-head">
     <div><ShellPrompt command={command}/><h2>{title}</h2></div>
     <SlideIndex section={section}/>
   </Head>;
 }
 
+// Two-by-two on desktop, two stacked cards on narrow screens. No extra library.
 function ProjectCarousel({ items }) {
   const reduce = useReducedMotion();
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 900px)").matches);
   const [firstIndex, setFirstIndex] = useState(0);
   const [direction, setDirection] = useState(0);
-
   useEffect(() => {
     const media = window.matchMedia("(max-width: 900px)");
     const sync = () => { setCompact(media.matches); setDirection(0); };
@@ -320,32 +218,23 @@ function ProjectCarousel({ items }) {
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-
   const size = compact ? 2 : 4;
   const { page, pageCount, start, end } = getProjectPage(items.length, size, firstIndex);
   const visible = items.slice(start, end);
-
   function go(step) {
     const next = Math.max(0, Math.min(pageCount - 1, page + step));
-
-    if (next === page) 
-      return;
-
+    if (next === page) return;
     setDirection(step);
     setFirstIndex(next * size);
   }
-
   function onKeyDown(e) {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) 
-      return;
-
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       e.stopPropagation();
       go(e.key === "ArrowLeft" ? -1 : 1);
     }
   }
-
   return <div className="project-carousel" role="region" aria-roledescription="carousel" aria-label="Projects" onKeyDown={onKeyDown}>
     <Reveal className="project-carousel-controls" delay={0.10}>
       <span className="project-page-info" role="status" aria-live="polite" aria-atomic="true">
@@ -382,25 +271,17 @@ export default function App() {
   });
   const [prefersLight, setPrefersLight] = useState(() => window.matchMedia("(prefers-color-scheme: light)").matches);
   const resolvedMode=resolveMode(theme.mode,prefersLight);
-
   React.useLayoutEffect(() => {applyTheme(theme,prefersLight);}, [theme,prefersLight]);
-
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: light)");
-    const sync = () => setPrefersLight(media.matches);
-
+    const media=window.matchMedia("(prefers-color-scheme: light)");
+    const sync=()=>setPrefersLight(media.matches);
     media.addEventListener("change",sync);sync();
-
     return ()=>media.removeEventListener("change",sync);
   }, []);
-
   function changeTheme(next) {
     setTheme(next);
-    try {
-      return storeTheme(next,window.localStorage);
-    } catch { return false; }
+    try {return storeTheme(next,window.localStorage);} catch {return false;}
   }
-
   const [season] = useState(() => seasonalTheme());
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -431,8 +312,8 @@ export default function App() {
         <div className="hero-copy">
           <div className="availability"><span className="pulse"/> AVAILABLE FOR OPPORTUNITIES <span className="availability-line"/></div>
           <ShellPrompt className="hero-kicker" command="./init.sh"/>
-          <h1>Engineering<br/><em>solutions</em> beyond the interface<span className="green-dot">.</span></h1>
-          <p className="hero-description">Backend-focused. Full-stack minded. Designing and building reliable applications from the ground up.</p>
+          <h1>Building the<br/><em>logic</em> behind<br/>the interface<span className="green-dot">.</span></h1>
+          <p className="hero-description">I turn complex problems into reliable backend systems. Focused on Java, Spring Boot, REST APIs and databases.</p>
           <div className="hero-actions">
             <a className="button-primary" href="#projects">Explore projects <ArrowUpRight size={16}/></a>
             <a className="button-quiet" href="#about">Who am I? <ArrowDown size={15}/></a>
@@ -451,8 +332,8 @@ export default function App() {
       <section className="about section-wrap section-block" id="about">
         <SectionHead command="whoami" title={<>Behind the <em>requests.</em></>} section="about"/>
         <div className="about-grid">
-          <Reveal><div className="about-lead"><span className="code-label">about.md</span><pre className="ascii-about" aria-hidden="true">{ASCII}</pre><p>I’m Łukasz — an fullstack developer with a focus on building things that are <strong>structured, maintainable and useful.</strong></p></div></Reveal>
-          <Reveal delay={0.12}><div className="about-detail"><p>My main ecosystem is Java with Spring Boot and C++. I enjoy understanding what happens behind an API endpoint: how data moves, how services communicate and how to keep an application predictable as it grows.</p><p>Computer Science engineering graduate with cybersecurity specialization from <a href="https://pja.edu.pl/en/">PJAIT</a> and currently pursuing a master’s degree at <a href="https://p.lodz.pl/en">TUL</a>. I use Arch, btw.</p><div className="about-facts"><div><span>FOCUS</span><b>Fullstack developer</b></div><div><span>BASED IN</span><b>Poland, EU</b></div><div><span>EDUCATION</span><b>Computer Science</b></div></div></div></Reveal>
+          <Reveal><div className="about-lead"><span className="code-label">about.md</span><pre className="ascii-about" aria-hidden="true">{ASCII}</pre><p>I’m Łukasz — an aspiring backend developer with a focus on building things that are <strong>structured, maintainable and useful.</strong></p></div></Reveal>
+          <Reveal delay={0.12}><div className="about-detail"><p>My main ecosystem is Java and Spring Boot. I enjoy understanding what happens behind an API endpoint: how data moves, how services communicate and how to keep an application predictable as it grows.</p><p>Computer Science engineering graduate from PJAIT and currently pursuing a master’s degree at Lodz University of Technology. I use Arch, btw.</p><div className="about-facts"><div><span>FOCUS</span><b>Backend engineering</b></div><div><span>BASED IN</span><b>Poland, EU</b></div><div><span>EDUCATION</span><b>Computer Science</b></div></div></div></Reveal>
         </div>
       </section>
 

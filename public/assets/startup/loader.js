@@ -1,6 +1,12 @@
 (() => {
         const loader = document.getElementById('page-loader');
         const root = document.getElementById('root');
+        if (loader.dataset.page === 'blog' && document.documentElement.hasAttribute('data-blog-direct-post')) {
+          // A direct article link should render as soon as React is ready.
+          loader.remove();
+          root.removeAttribute('inert');
+          return;
+        }
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         root.setAttribute('aria-busy', 'true');
         const visibleAt = performance.now();
@@ -11,7 +17,7 @@
           const label = document.getElementById('loader-label');
           const tulip = loader.dataset.page === 'tulip';
           const polish = document.documentElement.lang === 'pl';
-          label.textContent = tulip ? (polish ? 'TULIP ładuje się dłużej niż zwykle.' : 'TULIP is taking longer than expected.') : 'Portfolio is taking longer than expected.';
+          label.textContent = tulip ? (polish ? 'TULIP ładuje się dłużej niż zwykle.' : 'TULIP is taking longer than expected.') : loader.dataset.page === 'blog' ? 'Blog is taking longer than expected.' : 'Portfolio is taking longer than expected.';
           if (tulip) document.getElementById('loader-retry').textContent = polish ? 'Odśwież stronę' : 'Reload page';
           label.hidden = false;
           document.getElementById('loader-retry').hidden = false;
