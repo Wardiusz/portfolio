@@ -17,7 +17,7 @@ const EMAIL = "luqasward@protonmail.com";
 const LINKS = { github: "https://github.com/Wardiusz", linkedin: "https://www.linkedin.com/in/luqasward", discord: "https://discord.com/users/307942044855304193" };
 const SECTIONS = ["home", "terminal", "about", "stack", "projects", "contact"];
 // Independent HTML entry points; #home etc. remain native slide anchors.
-const PAGES = [{ id: "tulip", label: "Tulip", href: "/tulip/" }, { id: "blog", label: "Blog", href: "/blog/" }];
+const PAGES = [{ id: "tulip", label: "/tulip", href: "/tulip/" }, { id: "blog", label: "/blog", href: "/blog/" }];
 const stack = [
   { group: "LANGUAGES", items: ["Java", "SQL", "C/C++", "C#", "Python", "JavaScript", "TypeScript"] },
   { group: "BACKEND", items: ["Spring Boot", "Spring Security", "Hibernate", "JPA", "REST API", ".NET"] },
