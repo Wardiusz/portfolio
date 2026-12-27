@@ -16,7 +16,8 @@ import { parseThemeCommand, normalizeCssColor, readTheme, storeTheme, applyTheme
 const EMAIL = "luqasward@protonmail.com";
 const LINKS = { github: "https://github.com/Wardiusz", linkedin: "https://www.linkedin.com/in/luqasward", discord: "https://discord.com/users/307942044855304193" };
 const SECTIONS = ["home", "terminal", "about", "stack", "projects", "contact"];
-const PAGES = [{ id: "tulip", label: "/tulip", href: "/tulip/" }, { id: "blog", label: "/blog", href: "/blog/" }];
+// Independent HTML entry points; #home etc. remain native slide anchors.
+const PAGES = [{ id: "tulip", label: "Tulip", href: "/tulip/" }, { id: "blog", label: "Blog", href: "/blog/" }];
 const stack = [
   { group: "LANGUAGES", items: ["Java", "SQL", "C/C++", "C#", "Python", "JavaScript", "TypeScript"] },
   { group: "BACKEND", items: ["Spring Boot", "Spring Security", "Hibernate", "JPA", "REST API", ".NET"] },
@@ -283,6 +284,7 @@ export default function App() {
     try {return storeTheme(next,window.localStorage);} catch {return false;}
   }
   const [season] = useState(() => seasonalTheme());
+  const footerRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const email = EMAIL;
@@ -293,7 +295,7 @@ export default function App() {
   const closeMenu = () => setMenuOpen(false);
 
   return <div className="site-shell">
-    {season.theme === "default" ? <MatrixBackground color={theme.color || (resolvedMode === "light" ? "#8670f5" : null)} mode={resolvedMode} /> : <SeasonalBackground theme={season.theme} mode={resolvedMode} />}
+    {season.theme === "default" ? <MatrixBackground color={theme.color || (resolvedMode === "light" ? "#8670f5" : null)} mode={resolvedMode} /> : <SeasonalBackground theme={season.theme} mode={resolvedMode} footerRef={footerRef} />}
     <SectionNavigator />
     <header className="nav">
       <a className="brand" href="#home" onClick={closeMenu}><span className="brand-mark">W.</span><span>wardiusz<span className="dim">.dev</span></span></a>
@@ -362,7 +364,7 @@ export default function App() {
           <Reveal className="contact-actions" delay={0.42}><button className="copy-button" onClick={copyEmail}>{copied ? "COPIED TO CLIPBOARD" : "COPY EMAIL ADDRESS"} <span>{copied ? "✓" : "↗"}</span></button></Reveal>
           <div className="contact-bottom"><span>EXIT STATUS: 0</span><span>THANKS FOR STOPPING BY <span className="green-dot">✳</span></span></div>
         </div>
-        <footer className="footer slide-footer"><a className="brand" href="#home"><span className="brand-mark">W.</span><span>wardiusz<span className="dim">.dev</span></span></a><span>DESIGNED & BUILT WITH INTENTION · 2026</span><div className="socials">{CONTACTS.map(({name,url,icon:Icon})=><a key={name} href={url} aria-label={name} target={name === "Mail" ? undefined : "_blank"} rel="noopener noreferrer"><Icon/></a>)}</div></footer>
+        <footer ref={footerRef} className="footer slide-footer"><a className="brand" href="#home"><span className="brand-mark">W.</span><span>wardiusz<span className="dim">.dev</span></span></a><span>DESIGNED & BUILT WITH INTENTION · 2026</span><div className="socials">{CONTACTS.map(({name,url,icon:Icon})=><a key={name} href={url} aria-label={name} target={name === "Mail" ? undefined : "_blank"} rel="noopener noreferrer"><Icon/></a>)}</div></footer>
       </section>
     </main>
 
